@@ -2,6 +2,10 @@
 
 Each release raises the version in `.claude-plugin/plugin.json` and `plugin.json`. Assistants keep an installed plugin on its version until the version changes, so a release without a new version never reaches existing installs.
 
+## 0.2.8
+
+- The OpenAI plugin directory lists the plugin under Business & Operations.
+
 ## 0.2.7
 
 - Listing details for the OpenAI plugin directory: a support link, a short description within its 30-character limit, and the setup skill as the onboarding workflow.
