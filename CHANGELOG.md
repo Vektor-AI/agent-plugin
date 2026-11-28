@@ -4,7 +4,7 @@ Each release raises the version in `.claude-plugin/plugin.json` and `plugin.json
 
 ## 0.2.6
 
-- Manifest and fleet context reports no confirmed truck when the later leg's pickup at the handoff is recorded but not complete, such as checked in: the load may be waiting at the handoff, so it calls neither truck current or likely to have it.
+- Manifest and fleet context reports no confirmed truck when the later leg's pickup at the handoff is recorded but not complete, such as checked in: the load may be waiting at the handoff, so it calls no truck current or likely to have it. A pickup that settled an earlier leg no longer makes that leg current once the next leg's pickup from it is recorded but not complete.
 
 ## 0.2.5
 
