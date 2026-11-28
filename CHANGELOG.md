@@ -2,6 +2,10 @@
 
 Each release raises the version in `.claude-plugin/plugin.json` and `plugin.json`. Assistants keep an installed plugin on its version until the version changes, so a release without a new version never reaches existing installs.
 
+## 0.2.7
+
+- Listing details for the OpenAI plugin directory: a support link, a short description within its 30-character limit, and the setup skill as the onboarding workflow.
+
 ## 0.2.6
 
 - Manifest and fleet context reports no confirmed truck when the later leg's pickup at the handoff is recorded but not complete, such as checked in: the load may be waiting at the handoff, so it calls no truck current or likely to have it. A pickup that settled an earlier leg no longer makes that leg current once the next leg's pickup from it is recorded but not complete.
