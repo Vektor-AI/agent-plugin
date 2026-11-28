@@ -122,6 +122,20 @@ class OpenAIPackageTest(unittest.TestCase):
             with self.subTest(url=url):
                 self.assert_refused("The MCP URL must", "--mcp-url", url)
 
+    def test_rejects_malformed_urls_without_repeating_them(self):
+        for url in (
+            "https://mcp.example.com:bad/mcp",
+            "https://mcp.example.com/m cp",
+            "https://mcp.example.com/mcp\n",
+        ):
+            with self.subTest(url=url):
+                result = self.build("--mcp-url", url, "--output", str(self.output))
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("The MCP URL must", result.stderr)
+                self.assertFalse(self.output.exists())
+        result = self.build("--mcp-url", "https://mcp.example.com/mcp?token=secret-value")
+        self.assertNotIn("secret-value", result.stderr + result.stdout)
+
     def test_refuses_uncommitted_skill_change(self):
         skill = self.preview / "skills/setup/SKILL.md"
         skill.write_text(skill.read_text("utf-8") + "\nCheck the company.\n", "utf-8")
@@ -130,6 +144,19 @@ class OpenAIPackageTest(unittest.TestCase):
     def test_refuses_untracked_skill_file(self):
         (self.preview / "skills/setup/notes.md").write_text("Draft.\n", "utf-8")
         self.assert_refused("Commit or discard the change to skills/setup/notes.md")
+
+    def test_refuses_ignored_skill_file(self):
+        (self.preview / ".git/info/exclude").write_text("local-*.md\n", "utf-8")
+        (self.preview / "skills/setup/local-notes.md").write_text("Draft.\n", "utf-8")
+        self.assert_refused("Remove the ignored file skills/setup/local-notes.md")
+
+    def test_refuses_symlinked_icon(self):
+        icon = self.preview / ".claude-plugin/icon.png"
+        shutil.copyfile(icon, self.preview / ".claude-plugin/icon-source.png")
+        icon.unlink()
+        icon.symlink_to("icon-source.png")
+        self.commit()
+        self.assert_refused(".claude-plugin/icon.png must be a regular file in the commit")
 
     def test_refuses_uncommitted_claude_manifest(self):
         path = self.preview / ".claude-plugin/plugin.json"

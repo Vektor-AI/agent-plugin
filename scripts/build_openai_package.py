@@ -45,9 +45,16 @@ def git(*args: str) -> bytes:
 
 
 def mcp_url(value: str) -> str:
+    """The URL if it is a plain https endpoint. Errors never repeat it: it may hold a secret."""
     url = urlsplit(value)
+    try:
+        url.port
+    except ValueError as error:
+        raise BuildError("The MCP URL must have a valid port") from error
     if url.scheme != "https" or not url.hostname:
-        raise BuildError(f"The MCP URL must be an https URL with a host, not {value!r}")
+        raise BuildError("The MCP URL must be an https URL with a host")
+    if any(character.isspace() or not character.isprintable() for character in value):
+        raise BuildError("The MCP URL must not contain spaces or control characters")
     if url.username is not None or url.password is not None or url.query or url.fragment:
         raise BuildError("The MCP URL must carry no credentials, query or fragment")
     return value
@@ -69,13 +76,26 @@ def mcp_config(url: str) -> bytes:
 
 
 def committed_files(paths: list[str]) -> list[str]:
-    """Tracked files under paths at HEAD, refusing uncommitted changes to them."""
-    changed = git("status", "--porcelain", "-z", "--untracked-files=all", "--", *paths)
+    """Regular files under paths at HEAD, refusing paths whose working copy differs.
+
+    Ignored files count as a difference, because the package checks read the working
+    tree and would otherwise accept a link to a file the package leaves out.
+    """
+    status = ("status", "--porcelain", "-z", "--untracked-files=all", "--ignored=matching")
+    changed = git(*status, "--", *paths)
     if changed:
-        first = changed.split(b"\0")[0][3:].decode()
-        raise BuildError(f"Commit or discard the change to {first} before building")
-    listed = git("ls-tree", "-r", "-z", "--name-only", "HEAD", "--", *paths)
-    return sorted(filter(None, listed.decode().split("\0")))
+        entry = changed.split(b"\0")[0].decode()
+        if entry.startswith("!! "):
+            raise BuildError(f"Remove the ignored file {entry[3:]} before building")
+        raise BuildError(f"Commit or discard the change to {entry[3:]} before building")
+    files = []
+    for entry in filter(None, git("ls-tree", "-r", "-z", "HEAD", "--", *paths).split(b"\0")):
+        meta, name = entry.decode().split("\t", 1)
+        mode = meta.split(" ", 1)[0]
+        if mode not in ("100644", "100755"):
+            raise BuildError(f"{name} must be a regular file in the commit")
+        files.append(name)
+    return sorted(files)
 
 
 def package_paths(manifest: dict) -> list[str]:
