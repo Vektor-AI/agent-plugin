@@ -159,7 +159,7 @@ class OpenAIPackageTest(unittest.TestCase):
         name = os.fsencode(self.preview / "skills/setup") + b"/local-\xff.md"
         try:
             Path(os.fsdecode(name)).write_text("Draft.\n", "utf-8")
-        except (OSError, UnicodeEncodeError):
+        except (OSError, UnicodeError):
             self.skipTest("the file system refuses non-UTF-8 names")
         self.assert_refused("Remove the ignored file skills/setup/local-")
 
