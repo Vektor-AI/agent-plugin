@@ -2,6 +2,10 @@
 
 Each release raises the version in `.claude-plugin/plugin.json` and `plugin.json`. Assistants keep an installed plugin on its version until the version changes, so a release without a new version never reaches existing installs.
 
+## 0.2.6
+
+- Manifest and fleet context reports no confirmed truck when the later leg's pickup at the handoff is recorded but not complete, such as checked in: the load may be waiting at the handoff, so it calls no truck current or likely to have it. A pickup that settled an earlier leg no longer makes that leg current once the next leg's pickup from it is recorded but not complete.
+
 ## 0.2.5
 
 - Dispatch exceptions never quotes a stop's coordinates, including to explain how it inferred the stop's timezone; it says the timezone was inferred from the stop's location.
