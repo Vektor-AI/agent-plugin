@@ -17,3 +17,13 @@ A directory listing follows the branch or tag chosen when the plugin was submitt
 ## Check an update
 
 In a clean Claude Code profile, install the previous release. Refresh the marketplace with `claude plugin marketplace update vektor-plugins`, because `claude plugin update` reads the cached marketplace, then run `claude plugin update vektor@vektor-plugins`. Confirm the new version and its workflows with `claude plugin details vektor`.
+
+## Package for the OpenAI plugin directory
+
+The [OpenAI plugin directory](https://developers.openai.com/plugins/deploy/submission) takes a ZIP upload. From the merged release commit, build it with the MCP URL the listing uses:
+
+```sh
+uv run --locked python scripts/build_openai_package.py --mcp-url <listed MCP URL>
+```
+
+The script writes `dist/vektor-<version>.zip` with `plugin.json`, the skills, the icon and an `mcp.json` generated for that URL. It refuses uncommitted changes to shipped files, so the ZIP matches the commit. Upload it through **With MCP** on the Plugins page of the OpenAI platform. The first upload must include the MCP server; each later release uploads a new ZIP with a higher version.

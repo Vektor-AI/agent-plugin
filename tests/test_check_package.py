@@ -398,6 +398,67 @@ class PackageCheckTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Missing the company check in document-readiness", result.stderr)
 
+    def edit_openai(self, edit):
+        self.edit_json("plugin.json", lambda value: edit(value["extensions"]["com.openai"]))
+
+    def assert_check_fails(self, message):
+        result = self.check_package()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(message, result.stderr)
+
+    def test_openai_short_description_limit(self):
+        self.edit_openai(lambda openai: openai["interface"].update(shortDescription="x" * 31))
+        self.assert_check_fails("OpenAI shortDescription must be one line of at most 30")
+
+    def test_openai_developer_name_one_line(self):
+        self.edit_openai(lambda openai: openai["interface"].update(developerName="Vektor\nTMS"))
+        self.assert_check_fails("OpenAI developerName must be one line of at most 80")
+
+    def test_openai_unknown_category(self):
+        self.edit_openai(lambda openai: openai["interface"].update(category="Logistics"))
+        self.assert_check_fails("OpenAI category must be one of")
+
+    def test_openai_missing_support_url(self):
+        self.edit_openai(lambda openai: openai["interface"].pop("supportURL"))
+        self.assert_check_fails("OpenAI supportURL must be an https URL")
+
+    def test_openai_support_url_disagrees(self):
+        self.edit_openai(
+            lambda openai: openai["interface"].update(supportURL="https://example.com/help")
+        )
+        self.assert_check_fails("Manifests disagree on the support or website URL")
+
+    def test_openai_prompts_must_differ(self):
+        def duplicate(openai):
+            prompts = openai["interface"]["defaultPrompt"]
+            prompts[1] = "  " + prompts[0].replace(" ", "  ")
+
+        self.edit_openai(duplicate)
+        self.assert_check_fails("OpenAI defaultPrompt entries must differ")
+
+    def test_openai_prompt_mention(self):
+        def mention(openai):
+            openai["interface"]["defaultPrompt"][0] = "Ask @vektor for loads"
+
+        self.edit_openai(mention)
+        self.assert_check_fails("OpenAI defaultPrompt must be at most 3 lines")
+
+    def test_openai_at_most_three_prompts(self):
+        self.edit_openai(lambda openai: openai["interface"]["defaultPrompt"].append("List loads"))
+        self.assert_check_fails("OpenAI defaultPrompt must be at most 3 lines")
+
+    def test_openai_onboarding_skill_must_exist(self):
+        for value in ("./skills/missing/SKILL.md", "./skills/setup", "skills/setup/SKILL.md", 5):
+            with self.subTest(value=value):
+                self.edit_openai(lambda openai, value=value: openai.update(onboardingSkill=value))
+                self.assert_check_fails("OpenAI onboardingSkill must be ./skills/<name>/SKILL.md")
+
+    def test_icon_must_be_square(self):
+        icon = self.preview / ".claude-plugin/icon.png"
+        header = b"\x89PNG\r\n\x1a\n" + b"\x00\x00\x00\rIHDR"
+        icon.write_bytes(header + (64).to_bytes(4, "big") + (32).to_bytes(4, "big") + b"\x08")
+        self.assert_check_fails("must be square, from 48 to 4096 pixels, not 64x32")
+
 
 if __name__ == "__main__":
     unittest.main()

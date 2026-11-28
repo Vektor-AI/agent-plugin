@@ -4,7 +4,9 @@ import hashlib
 import json
 import os
 import re
+import struct
 import subprocess
+import unicodedata
 from collections.abc import Hashable
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -40,6 +42,25 @@ COMPANY_CHECK = "- **Company first.**"
 # Skills that look up records and must open with the shared company check.
 COMPANY_CHECK_SKILLS = ("dispatch-exceptions", "document-readiness", "manifest-fleet-context")
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+# OpenAI plugin directory limits for final submission, from
+# https://developers.openai.com/plugins/deploy/submission-errors
+OPENAI_CATEGORIES = (
+    "Productivity",
+    "Creativity",
+    "Developer Tools",
+    "Business & Operations",
+    "Data & Analytics",
+    "Communication",
+    "Education & Research",
+    "Security",
+    "Finance",
+    "Healthcare",
+    "Travel",
+    "Entertainment",
+    "Other",
+)
+OPENAI_LISTING_URLS = ("websiteURL", "supportURL", "privacyPolicyURL", "termsOfServiceURL")
+LINE_BREAKS = ("\n", "\r", "\u2028", "\u2029")
 
 
 class UniqueKeyLoader(yaml.SafeLoader):
@@ -131,6 +152,7 @@ def check_manifests() -> None:
     )
     parse_version(claude.get("version"))
     check_listing(claude, interface)
+    check_openai_listing(portable["extensions"]["com.openai"], claude)
 
     check_marketplace(".agents/plugins/marketplace.json", {"source": "local", "path": "./"})
     check_marketplace(".claude-plugin/marketplace.json", "./")
@@ -146,7 +168,7 @@ def check_listing(claude: dict, interface: dict) -> None:
         icon_path.is_relative_to(ROOT) and icon_path.is_file(),
         f"Missing or out-of-scope icon {icon}",
     )
-    require(icon_path.read_bytes().startswith(PNG_SIGNATURE), f"icon {icon} must be a PNG image")
+    check_icon_image(icon, icon_path.read_bytes())
     require(
         interface.get("privacyPolicyURL") == claude["privacyPolicyUrl"]
         and interface.get("termsOfServiceURL") == claude["termsOfServiceUrl"],
@@ -156,6 +178,84 @@ def check_listing(claude: dict, interface: dict) -> None:
         interface.get("logo") == interface.get("composerIcon") == icon,
         "The Codex logo and composerIcon must use the plugin icon",
     )
+
+
+def check_icon_image(icon: str, image: bytes) -> None:
+    require(image.startswith(PNG_SIGNATURE), f"icon {icon} must be a PNG image")
+    require(len(image) <= 5 * 1024 * 1024, f"icon {icon} must be 5 MiB or smaller")
+    require(image[12:16] == b"IHDR" and len(image) >= 24, f"icon {icon} must be a PNG image")
+    width, height = struct.unpack(">II", image[16:24])
+    require(
+        width == height and 48 <= width <= 4096,
+        f"icon {icon} must be square, from 48 to 4096 pixels, not {width}x{height}",
+    )
+
+
+def is_text(value, *, multiline: bool = False, limit: int) -> bool:
+    """Non-blank text within limit, without control characters or, unless multiline, breaks."""
+    if not isinstance(value, str) or not value.strip() or len(value) > limit:
+        return False
+    if not multiline and any(mark in value for mark in LINE_BREAKS):
+        return False
+    allowed = ("\n",) if multiline else ()
+    return not any(
+        unicodedata.category(character) == "Cc" and character not in allowed for character in value
+    )
+
+
+def check_openai_listing(openai: dict, claude: dict) -> None:
+    interface = openai["interface"]
+    for field, limit in (("displayName", 30), ("shortDescription", 30), ("developerName", 80)):
+        require(
+            is_text(interface.get(field), limit=limit),
+            f"OpenAI {field} must be one line of at most {limit} characters",
+        )
+    require(
+        is_text(interface.get("longDescription"), multiline=True, limit=4000),
+        "OpenAI longDescription must be text of at most 4000 characters",
+    )
+    require(
+        interface.get("category") in OPENAI_CATEGORIES,
+        f"OpenAI category must be one of: {', '.join(OPENAI_CATEGORIES)}",
+    )
+    capabilities = interface.get("capabilities")
+    require(
+        isinstance(capabilities, list)
+        and len(capabilities) <= 20
+        and all(is_text(capability, limit=120) for capability in capabilities),
+        "OpenAI capabilities must be at most 20 lines of at most 120 characters",
+    )
+    prompts = interface.get("defaultPrompt", [])
+    require(
+        isinstance(prompts, list)
+        and len(prompts) <= 3
+        and all(is_text(prompt, limit=128) and "@" not in prompt for prompt in prompts),
+        "OpenAI defaultPrompt must be at most 3 lines of at most 128 characters without @",
+    )
+    normalized = {" ".join(unicodedata.normalize("NFKC", prompt).split()) for prompt in prompts}
+    require(len(normalized) == len(prompts), "OpenAI defaultPrompt entries must differ")
+    for field in OPENAI_LISTING_URLS:
+        value = interface.get(field)
+        require(
+            is_https_url(value) and len(value) <= 1024,
+            f"OpenAI {field} must be an https URL of at most 1024 characters",
+        )
+    require(
+        interface["supportURL"] == claude.get("supportUrl")
+        and interface["websiteURL"] == claude.get("homepage"),
+        "Manifests disagree on the support or website URL",
+    )
+    onboarding = openai.get("onboardingSkill")
+    if onboarding is not None:
+        skill = (
+            re.fullmatch(r"\./skills/([^/]+)/SKILL\.md", onboarding)
+            if isinstance(onboarding, str)
+            else None
+        )
+        require(
+            skill and NAME.fullmatch(skill.group(1)) and (ROOT / onboarding).is_file(),
+            f"OpenAI onboardingSkill must be ./skills/<name>/SKILL.md of a skill, not {onboarding!r}",
+        )
 
 
 def check_marketplace(path: str, source: dict[str, str] | str) -> None:
