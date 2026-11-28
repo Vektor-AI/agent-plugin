@@ -84,15 +84,19 @@ def committed_files(paths: list[str]) -> list[str]:
     status = ("status", "--porcelain", "-z", "--untracked-files=all", "--ignored=matching")
     changed = git(*status, "--", *paths)
     if changed:
-        entry = changed.split(b"\0")[0].decode()
+        entry = changed.split(b"\0")[0].decode(errors="backslashreplace")
         if entry.startswith("!! "):
             raise BuildError(f"Remove the ignored file {entry[3:]} before building")
         raise BuildError(f"Commit or discard the change to {entry[3:]} before building")
     files = []
     for entry in filter(None, git("ls-tree", "-r", "-z", "HEAD", "--", *paths).split(b"\0")):
-        meta, name = entry.decode().split("\t", 1)
-        mode = meta.split(" ", 1)[0]
-        if mode not in ("100644", "100755"):
+        meta, raw_name = entry.split(b"\t", 1)
+        try:
+            name = raw_name.decode()
+        except UnicodeDecodeError as error:
+            shown = raw_name.decode(errors="backslashreplace")
+            raise BuildError(f"Rename {shown}: package file names must be UTF-8") from error
+        if meta.split(b" ", 1)[0] not in (b"100644", b"100755"):
             raise BuildError(f"{name} must be a regular file in the commit")
         files.append(name)
     return sorted(files)

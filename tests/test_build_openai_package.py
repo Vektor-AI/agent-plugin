@@ -146,9 +146,22 @@ class OpenAIPackageTest(unittest.TestCase):
         self.assert_refused("Commit or discard the change to skills/setup/notes.md")
 
     def test_refuses_ignored_skill_file(self):
-        (self.preview / ".git/info/exclude").write_text("local-*.md\n", "utf-8")
+        exclude = self.preview / ".git/info/exclude"
+        exclude.parent.mkdir(exist_ok=True)
+        exclude.write_text("local-*.md\n", "utf-8")
         (self.preview / "skills/setup/local-notes.md").write_text("Draft.\n", "utf-8")
         self.assert_refused("Remove the ignored file skills/setup/local-notes.md")
+
+    def test_reports_ignored_file_with_a_non_utf8_name(self):
+        exclude = self.preview / ".git/info/exclude"
+        exclude.parent.mkdir(exist_ok=True)
+        exclude.write_text("local-*\n", "utf-8")
+        name = os.fsencode(self.preview / "skills/setup") + b"/local-\xff.md"
+        try:
+            Path(os.fsdecode(name)).write_text("Draft.\n", "utf-8")
+        except (OSError, UnicodeEncodeError):
+            self.skipTest("the file system refuses non-UTF-8 names")
+        self.assert_refused("Remove the ignored file skills/setup/local-")
 
     def test_refuses_symlinked_icon(self):
         icon = self.preview / ".claude-plugin/icon.png"
