@@ -490,20 +490,31 @@ class PackageCheckTest(unittest.TestCase):
         self.assert_check_fails("description must say: Select Disconnect there")
 
     def test_openai_short_description_must_not_name_an_access_level(self):
-        self.edit_openai(
-            lambda openai: openai["interface"].update(shortDescription="Read only workflows")
-        )
-        self.assert_check_fails("OpenAI shortDescription must not name an access level")
+        for text in ("Read only workflows", "Read/write freight workflows"):
+            with self.subTest(text=text):
+                self.edit_openai(
+                    lambda openai, text=text: openai["interface"].update(shortDescription=text)
+                )
+                self.assert_check_fails("OpenAI shortDescription must not name an access level")
 
-    def test_openai_long_description_must_not_name_full_access(self):
-        self.set_long_description(
-            lambda description: description + " New connections get full access."
-        )
-        self.assert_check_fails("OpenAI longDescription must not name an access level")
+    def test_openai_long_description_must_not_name_an_access_level(self):
+        for claim in ("New connections get full access.", "New connections have write access."):
+            with self.subTest(claim=claim):
+                self.set_long_description(lambda description, claim=claim: f"{description} {claim}")
+                self.assert_check_fails("OpenAI longDescription must not name an access level")
+                self.set_long_description(
+                    lambda description, claim=claim: description.replace(f" {claim}", "")
+                )
 
-    def test_openai_capability_must_not_name_full_access(self):
-        self.edit_openai(lambda openai: openai["interface"].update(capabilities=["Full access"]))
-        self.assert_check_fails("OpenAI capabilities[0] must not name an access level")
+    def test_openai_capability_must_not_name_an_access_level(self):
+        for capability in ("Full access", "Write access", "Read/write records"):
+            with self.subTest(capability=capability):
+                self.edit_openai(
+                    lambda openai, capability=capability: openai["interface"].update(
+                        capabilities=[capability]
+                    )
+                )
+                self.assert_check_fails("OpenAI capabilities[0] must not name an access level")
 
     def test_openai_capability_must_name_a_task(self):
         for capability in ("Read", "write", "Read/Write", "READ-ONLY"):

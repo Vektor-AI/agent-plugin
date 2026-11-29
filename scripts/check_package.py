@@ -71,7 +71,10 @@ ACCESS_SENTENCES = (
     "while the connection is active.",
     "Select Disconnect there to remove the connection.",
 )
-ACCESS_LEVEL = re.compile(r"\b(?:read[- ]?only|full access)\b", re.IGNORECASE)
+ACCESS_LEVEL = re.compile(
+    r"\b(?:read[- ]?only|read ?/ ?write|read[- ]write|(?:full|read|write|edit) access)\b",
+    re.IGNORECASE,
+)
 ACCESS_CAPABILITY = re.compile(r"(?:read|write)(?:[- /]?(?:only|write))?", re.IGNORECASE)
 
 
