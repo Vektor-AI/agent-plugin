@@ -26,4 +26,6 @@ The [OpenAI plugin directory](https://developers.openai.com/plugins/deploy/submi
 uv run --locked python scripts/build_openai_package.py --mcp-url <listed MCP URL>
 ```
 
-The script writes `dist/vektor-<version>.zip` with `plugin.json`, the skills, the icon and an `mcp.json` generated for that URL. It refuses uncommitted changes to shipped files, so the ZIP matches the commit. Upload it through **With MCP** on the Plugins page of the OpenAI platform. The first upload must include the MCP server; each later release uploads a new ZIP with a higher version.
+The script writes `dist/vektor-<version>.zip` with `plugin.json`, the skills, the icon and an `mcp.json` generated for that URL. It refuses uncommitted changes to shipped files, so the ZIP matches the commit, and prints the ZIP's sha256. Upload it through **With MCP** on the Plugins page of the OpenAI platform. The first upload must include the MCP server; each later release uploads a new ZIP with a higher version.
+
+To include the review test cases, add `--review-file <path>` with a JSON file kept outside this repository. It holds `test_cases` with exactly five `positive` and three `negative` cases in the fields of OpenAI's review metadata, as in the sample `tests/fixtures/review-cases.json`. The script adds the cases to the ZIP's `plugin.json`, takes the release notes from this version's changelog entry, and prints the review file's sha256.
