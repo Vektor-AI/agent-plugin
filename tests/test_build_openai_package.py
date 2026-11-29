@@ -30,8 +30,12 @@ class OpenAIPackageTest(unittest.TestCase):
         for document in ("plugin.json", "README.md", "CHANGELOG.md", "LICENSE"):
             shutil.copyfile(ROOT / document, self.preview / document)
         self.git("init", "--quiet")
-        # Commit files byte for byte, whatever the user's Git configuration converts.
+        # Commit files byte for byte, whatever the user's Git configuration or attributes
+        # convert: the repository's own attributes take precedence over global ones.
         self.git("config", "core.autocrlf", "false")
+        attributes = self.preview / ".git/info/attributes"
+        attributes.parent.mkdir(exist_ok=True)
+        attributes.write_text("* -text\n", "utf-8")
         self.commit()
 
     def git(self, *args):
