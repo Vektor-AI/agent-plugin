@@ -66,11 +66,12 @@ LINE_BREAKS = ("\n", "\r", "\u2028", "\u2029")
 ACCESS_SENTENCES = (
     "The consent screen in Vektor shows the access the connection gets, and your Vektor "
     "permissions decide which records and actions it can reach.",
-    "To change that access later, open Settings > MCP in Vektor and select Manage access for "
-    "the assistant under Connected assistants, shown while the connection is active.",
+    "To change that access later, open Settings > MCP in Vektor in the company you chose at "
+    "sign-in and select Manage access for the assistant under Connected assistants, shown "
+    "while the connection is active.",
     "Select Disconnect there to remove the connection.",
 )
-ACCESS_LEVEL = re.compile(r"\bread[- ]?only\b", re.IGNORECASE)
+ACCESS_LEVEL = re.compile(r"\b(?:read[- ]?only|full access)\b", re.IGNORECASE)
 ACCESS_CAPABILITY = re.compile(r"(?:read|write)(?:[- /]?(?:only|write))?", re.IGNORECASE)
 
 

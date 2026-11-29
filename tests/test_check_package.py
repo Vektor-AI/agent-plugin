@@ -495,6 +495,16 @@ class PackageCheckTest(unittest.TestCase):
         )
         self.assert_check_fails("OpenAI shortDescription must not name an access level")
 
+    def test_openai_long_description_must_not_name_full_access(self):
+        self.set_long_description(
+            lambda description: description + " New connections get full access."
+        )
+        self.assert_check_fails("OpenAI longDescription must not name an access level")
+
+    def test_openai_capability_must_not_name_full_access(self):
+        self.edit_openai(lambda openai: openai["interface"].update(capabilities=["Full access"]))
+        self.assert_check_fails("OpenAI capabilities[0] must not name an access level")
+
     def test_openai_capability_must_name_a_task(self):
         for capability in ("Read", "write", "Read/Write", "READ-ONLY"):
             with self.subTest(capability=capability):
