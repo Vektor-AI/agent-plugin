@@ -498,7 +498,12 @@ class PackageCheckTest(unittest.TestCase):
                 self.assert_check_fails("OpenAI shortDescription must not name an access level")
 
     def test_openai_long_description_must_not_name_an_access_level(self):
-        for claim in ("New connections get full access.", "New connections have write access."):
+        for claim in (
+            "New connections get full access.",
+            "New connections have write access.",
+            "New connections have write\naccess.",
+            "New connections are read\u00a0only.",
+        ):
             with self.subTest(claim=claim):
                 self.set_long_description(lambda description, claim=claim: f"{description} {claim}")
                 self.assert_check_fails("OpenAI longDescription must not name an access level")
