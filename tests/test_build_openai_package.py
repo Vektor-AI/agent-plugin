@@ -294,6 +294,12 @@ class OpenAIPackageTest(unittest.TestCase):
             packaged["extensions"]["com.openai"]["publication"]["release_notes"],
             "- Last entry in the file.",
         )
+        self.output.unlink()
+        self.set_changelog(f"# Changelog\r\n\r\n## {version}\r\n\r\n- One.\r\n- Two.\r\n")
+        _, packaged, _ = self.build_with_review()
+        self.assertEqual(
+            packaged["extensions"]["com.openai"]["publication"]["release_notes"], "- One.\n- Two."
+        )
 
     def test_refuses_missing_empty_or_uncommitted_changelog_entry(self):
         version = self.version()
@@ -383,7 +389,13 @@ class OpenAIPackageTest(unittest.TestCase):
             (change("negative", 2, description=None), "negative case 3 needs description"),
             (
                 change("positive", 0, expected_tools="example_Loads_Search"),
-                "positive case 1 has unknown field 'expected_tools'",
+                "positive case 1 may only have the fields description, prompt, tools_triggered, "
+                "expected_behavior",
+            ),
+            (
+                change("negative", 0, file_attachment_urls=["https://example.com/file"]),
+                "negative case 1 may only have the fields description, prompt, expected_behavior, "
+                "tools_triggered",
             ),
             (
                 change("positive", 3, tools_triggered=["example_Loads_Search"]),
@@ -414,6 +426,10 @@ class OpenAIPackageTest(unittest.TestCase):
                 "negative case 2 prompt must be non-blank text",
             ),
             (
+                change("negative", 2, expected_behavior="Unpaired \ud800 surrogate"),
+                "negative case 3 expected_behavior must be non-blank text",
+            ),
+            (
                 change("negative", 1, prompt=f"  {positive_prompt.upper()} "),
                 "negative case 2 repeats the prompt of an earlier case",
             ),
@@ -434,6 +450,8 @@ class OpenAIPackageTest(unittest.TestCase):
             (b'{"test_cases": {}, "test_cases": {}}', "The review file repeats a key"),
             (b'{"test_cases": "\xff"}', "The review file must be UTF-8 JSON"),
             (b" " * (1024 * 1024 + 1), "The review file must be at most 1048576 bytes"),
+            (b'{"test_cases": ' + b"1" * 5000 + b"}", "holds an overlong number"),
+            (b"[" * 200000 + b"]" * 200000, "The review file nests too deeply"),
         ):
             with self.subTest(message=message):
                 self.review.write_bytes(content)
@@ -446,6 +464,10 @@ class OpenAIPackageTest(unittest.TestCase):
         review = self.sample_review()
         review["test_cases"]["positive"][1]["prompt"] = "Private case text\tthat is malformed"
         result = self.assert_review_refused("positive case 2 prompt", review)
+        self.assertNotIn("Private case text", result.stderr + result.stdout)
+        review = self.sample_review()
+        review["test_cases"]["negative"][0]["Private case text as a key"] = "Private case text"
+        result = self.assert_review_refused("negative case 1 may only have the fields", review)
         self.assertNotIn("Private case text", result.stderr + result.stdout)
         self.review.write_text('{"test_cases": "Private case text', "utf-8")
         result = self.assert_review_refused("not valid JSON", self.review)

@@ -120,7 +120,16 @@ def read_review(path: Path) -> tuple[dict, str]:
         raise BuildError("The review file must be UTF-8 JSON") from error
     except json.JSONDecodeError as error:
         raise BuildError(f"The review file is not valid JSON: {error.msg}") from error
+    except (ValueError, RecursionError) as error:
+        raise BuildError("The review file nests too deeply or holds an overlong number") from error
     return check_cases(review), hashlib.sha256(data).hexdigest()
+
+
+def is_case_text(value, *, one_line: bool) -> bool:
+    """Text the archive can carry: non-blank, within the limit and encodable as UTF-8."""
+    return check_package.is_text(value, multiline=not one_line, limit=CASE_TEXT_LIMIT) and not any(
+        unicodedata.category(character) == "Cs" for character in value
+    )
 
 
 def check_cases(review) -> dict:
@@ -139,15 +148,16 @@ def check_cases(review) -> dict:
             label = f"{kind} case {number}"
             if not isinstance(case, dict):
                 raise BuildError(f"{label} must be an object")
-            unknown = sorted(set(case) - {*CASE_FIELDS[kind], *OPTIONAL_CASE_FIELDS})
-            if unknown:
-                raise BuildError(f"{label} has unknown field {unknown[0][:40]!r}")
+            allowed = list(dict.fromkeys((*CASE_FIELDS[kind], *OPTIONAL_CASE_FIELDS)))
+            if not set(case) <= set(allowed):
+                # The unknown key is not named: it may hold case text.
+                raise BuildError(f"{label} may only have the fields {', '.join(allowed)}")
             missing = [field for field in CASE_FIELDS[kind] if field not in case]
             if missing:
                 raise BuildError(f"{label} needs {missing[0]}")
             for field, value in case.items():
                 one_line = field == "tools_triggered"
-                if not check_package.is_text(value, multiline=not one_line, limit=CASE_TEXT_LIMIT):
+                if not is_case_text(value, one_line=one_line):
                     shape = "one line" if one_line else "text"
                     raise BuildError(
                         f"{label} {field} must be non-blank {shape} of at most "
@@ -174,6 +184,8 @@ def release_notes(version: str) -> str:
         changelog = git("show", "HEAD:CHANGELOG.md").decode("utf-8")
     except UnicodeDecodeError as error:
         raise BuildError("CHANGELOG.md must be UTF-8") from error
+    # Read line ends as the package check reads the working copy.
+    changelog = changelog.replace("\r\n", "\n").replace("\r", "\n")
     heading = re.search(rf"^## {re.escape(version)}[ \t]*$", changelog, re.MULTILINE)
     if heading is None:
         raise BuildError(f"CHANGELOG.md needs a ## {version} entry for the release notes")
