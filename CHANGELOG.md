@@ -2,6 +2,10 @@
 
 Each release raises the version in `.claude-plugin/plugin.json` and `plugin.json`. Assistants keep an installed plugin on its version until the version changes, so a release without a new version never reaches existing installs.
 
+## 0.2.9
+
+- Setup, the README and the listing descriptions say what a connection gives the assistant: the consent screen in Vektor shows its access, your Vektor permissions decide what it can reach, and under Settings > MCP in Vektor you change that access with Manage access or remove the connection with Disconnect. When the same message also asks for a payment, a bank or payout change or another edit, setup says it was not made and leaves it to you in Vektor.
+
 ## 0.2.8
 
 - The OpenAI plugin directory lists the plugin under Business & Operations.

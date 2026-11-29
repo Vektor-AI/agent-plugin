@@ -61,6 +61,15 @@ OPENAI_CATEGORIES = (
 )
 OPENAI_LISTING_URLS = ("websiteURL", "supportURL", "privacyPolicyURL", "termsOfServiceURL")
 LINE_BREAKS = ("\n", "\r", "\u2028", "\u2029")
+# Sentences the listing carries about a connection's access, and the access-level wording
+# no listing text uses.
+ACCESS_SENTENCES = (
+    "The consent screen in Vektor shows the access the connection gets",
+    "To change that access later, open Settings > MCP in Vektor and select Manage access for "
+    "the assistant under Connected assistants.",
+    "Select Disconnect there to remove the connection.",
+)
+ACCESS_LEVEL = re.compile(r"\bread[- ]?only\b", re.IGNORECASE)
 
 
 class UniqueKeyLoader(yaml.SafeLoader):
@@ -153,6 +162,7 @@ def check_manifests() -> None:
     parse_version(claude.get("version"))
     check_listing(claude, interface)
     check_openai_listing(portable["extensions"]["com.openai"], claude)
+    check_access_text(claude, interface)
 
     check_marketplace(".agents/plugins/marketplace.json", {"source": "local", "path": "./"})
     check_marketplace(".claude-plugin/marketplace.json", "./")
@@ -255,6 +265,30 @@ def check_openai_listing(openai: dict, claude: dict) -> None:
         require(
             skill and NAME.fullmatch(skill.group(1)) and (ROOT / onboarding).is_file(),
             f"OpenAI onboardingSkill must be ./skills/<name>/SKILL.md of a skill, not {onboarding!r}",
+        )
+
+
+def check_access_text(claude: dict, interface: dict) -> None:
+    texts = {
+        "description": claude.get("description"),
+        "OpenAI shortDescription": interface.get("shortDescription"),
+        "OpenAI longDescription": interface.get("longDescription"),
+    }
+    for index, capability in enumerate(interface.get("capabilities") or []):
+        texts[f"OpenAI capabilities[{index}]"] = capability
+    for field, text in texts.items():
+        require(
+            not (isinstance(text, str) and ACCESS_LEVEL.search(text)),
+            f"{field} must not name an access level: the consent screen shows the access",
+        )
+    require(
+        isinstance(claude.get("description"), str) and ACCESS_SENTENCES[0] in claude["description"],
+        f"description must say: {ACCESS_SENTENCES[0]}",
+    )
+    for sentence in ACCESS_SENTENCES:
+        require(
+            sentence in str(interface.get("longDescription", "")),
+            f"OpenAI longDescription must say: {sentence}",
         )
 
 

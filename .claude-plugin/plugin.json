@@ -1,8 +1,8 @@
 {
   "name": "vektor",
   "displayName": "Vektor TMS",
-  "version": "0.2.8",
-  "description": "Read-only Vektor TMS workflows for delivery exceptions, manifest and equipment assignments, freight paperwork status, and Analytics reporting.",
+  "version": "0.2.9",
+  "description": "Vektor TMS workflows for delivery exceptions, manifest and equipment assignments, freight paperwork status, and Analytics reporting. The consent screen in Vektor shows the access the connection gets, and your Vektor permissions decide what it can reach.",
   "author": {
     "name": "Vektor TMS",
     "url": "https://vektortms.com/"

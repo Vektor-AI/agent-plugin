@@ -292,7 +292,10 @@ class PackageCheckTest(unittest.TestCase):
     def test_manifest_change_needs_a_new_version(self):
         base = self.snapshot()
         for manifest in ("plugin.json", ".claude-plugin/plugin.json"):
-            self.edit_json(manifest, lambda value: value.update(description="Changed description."))
+            self.edit_json(
+                manifest,
+                lambda value: value.update(description=value["description"] + " Changed."),
+            )
         result = self.check_package(base)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Raise the plugin version: .claude-plugin/plugin.json changed", result.stderr)
@@ -452,6 +455,42 @@ class PackageCheckTest(unittest.TestCase):
             with self.subTest(value=value):
                 self.edit_openai(lambda openai, value=value: openai.update(onboardingSkill=value))
                 self.assert_check_fails("OpenAI onboardingSkill must be ./skills/<name>/SKILL.md")
+
+    def set_descriptions(self, edit):
+        for manifest in ("plugin.json", ".claude-plugin/plugin.json"):
+            self.edit_json(
+                manifest, lambda value: value.update(description=edit(value["description"]))
+            )
+
+    def test_description_must_not_name_an_access_level(self):
+        self.set_descriptions(lambda description: "Read-only " + description)
+        self.assert_check_fails("description must not name an access level")
+
+    def test_description_must_say_the_consent_screen_shows_access(self):
+        self.set_descriptions(lambda description: description.split(". ")[0] + ".")
+        self.assert_check_fails("description must say: The consent screen in Vektor")
+
+    def test_openai_short_description_must_not_name_an_access_level(self):
+        self.edit_openai(
+            lambda openai: openai["interface"].update(shortDescription="Read only workflows")
+        )
+        self.assert_check_fails("OpenAI shortDescription must not name an access level")
+
+    def test_openai_capability_must_not_name_an_access_level(self):
+        self.edit_openai(
+            lambda openai: openai["interface"].update(capabilities=["Check paperwork", "READ-ONLY"])
+        )
+        self.assert_check_fails("OpenAI capabilities[1] must not name an access level")
+
+    def test_openai_long_description_must_say_where_to_change_access(self):
+        def drop_settings(openai):
+            interface = openai["interface"]
+            interface["longDescription"] = interface["longDescription"].replace(
+                "Settings > MCP", "MCP settings"
+            )
+
+        self.edit_openai(drop_settings)
+        self.assert_check_fails("OpenAI longDescription must say: To change that access later")
 
     def test_icon_must_be_square(self):
         icon = self.preview / ".claude-plugin/icon.png"
