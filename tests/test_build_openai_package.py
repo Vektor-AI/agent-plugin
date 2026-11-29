@@ -30,6 +30,8 @@ class OpenAIPackageTest(unittest.TestCase):
         for document in ("plugin.json", "README.md", "CHANGELOG.md", "LICENSE"):
             shutil.copyfile(ROOT / document, self.preview / document)
         self.git("init", "--quiet")
+        # Commit files byte for byte, whatever the user's Git configuration converts.
+        self.git("config", "core.autocrlf", "false")
         self.commit()
 
     def git(self, *args):
@@ -63,13 +65,14 @@ class OpenAIPackageTest(unittest.TestCase):
         commit = self.git("commit-tree", self.git("write-tree"), *parent, "-m", "release")
         self.git("update-ref", "HEAD", commit)
 
-    def build(self, *args):
+    def build(self, *args, env=None):
         return subprocess.run(
             [sys.executable, "scripts/build_openai_package.py", *args],
             cwd=self.preview,
             capture_output=True,
             text=True,
             timeout=60,
+            env={**os.environ, **(env or {})},
         )
 
     def build_ok(self, url=URL):
@@ -77,8 +80,8 @@ class OpenAIPackageTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         return self.output.read_bytes()
 
-    def assert_refused(self, message, *args):
-        result = self.build(*(args or ("--mcp-url", URL, "--output", str(self.output))))
+    def assert_refused(self, message, *args, env=None):
+        result = self.build(*(args or ("--mcp-url", URL, "--output", str(self.output))), env=env)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn(message, result.stderr)
         self.assertFalse(self.output.exists())
@@ -230,13 +233,13 @@ class OpenAIPackageTest(unittest.TestCase):
         self.review.write_text(json.dumps(review), "utf-8")
         return self.review
 
-    def assert_review_refused(self, message, review):
+    def assert_review_refused(self, message, review, env=None):
         path = review if isinstance(review, Path) else self.write_review(review)
         args = ("--mcp-url", URL, "--output", str(self.output), "--review-file", str(path))
-        return self.assert_refused(message, *args)
+        return self.assert_refused(message, *args, env=env)
 
     def set_changelog(self, text):
-        (self.preview / "CHANGELOG.md").write_text(text, "utf-8")
+        (self.preview / "CHANGELOG.md").write_bytes(text.encode("utf-8"))
         self.commit()
 
     def version(self):
@@ -296,6 +299,10 @@ class OpenAIPackageTest(unittest.TestCase):
         )
         self.output.unlink()
         self.set_changelog(f"# Changelog\r\n\r\n## {version}\r\n\r\n- One.\r\n- Two.\r\n")
+        committed = subprocess.run(
+            ["git", "show", "HEAD:CHANGELOG.md"], cwd=self.preview, capture_output=True, check=True
+        ).stdout
+        self.assertIn(b"- One.\r\n", committed)
         _, packaged, _ = self.build_with_review()
         self.assertEqual(
             packaged["extensions"]["com.openai"]["publication"]["release_notes"], "- One.\n- Two."
@@ -455,7 +462,9 @@ class OpenAIPackageTest(unittest.TestCase):
         ):
             with self.subTest(message=message):
                 self.review.write_bytes(content)
-                self.assert_review_refused(message, self.review)
+                # Python's default limit on integer digits, which an environment can lift.
+                limit = {"PYTHONINTMAXSTRDIGITS": "4300"}
+                self.assert_review_refused(message, self.review, env=limit)
         self.assert_review_refused(
             "Cannot read the review file: No such file or directory", self.review.with_name("none")
         )
