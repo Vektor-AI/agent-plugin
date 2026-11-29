@@ -69,9 +69,9 @@ Use `https://mcp.vektortms.com/mcp` in assistants that support remote MCP and OA
 
 - The plugin contains instructions only. It runs no code on your computer and collects no data.
 - The workflows use read-only Vektor tools and stop before changing a record, sending a message or opening a file.
-- You approve the connection inside one company. Your Vektor permissions decide which records the assistant can see.
+- You approve the connection inside one company. The consent screen in Vektor shows the access the connection gets, and your Vektor permissions decide which records and actions it can reach.
 - Records the assistant reads become part of your conversation with that assistant.
-- Revoke access at any time from MCP settings in Vektor.
+- To change that access later, open **Settings > MCP** in Vektor in the company you chose at sign-in and select **Manage access** for the assistant under **Connected assistants**, shown while the connection is active. Select **Disconnect** there to remove the connection.
 
 ## Try a task
 
