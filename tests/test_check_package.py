@@ -462,13 +462,32 @@ class PackageCheckTest(unittest.TestCase):
                 manifest, lambda value: value.update(description=edit(value["description"]))
             )
 
+    def set_long_description(self, edit):
+        def update(openai):
+            interface = openai["interface"]
+            interface["longDescription"] = edit(interface["longDescription"])
+
+        self.edit_openai(update)
+
     def test_description_must_not_name_an_access_level(self):
         self.set_descriptions(lambda description: "Read-only " + description)
         self.assert_check_fails("description must not name an access level")
 
-    def test_description_must_say_the_consent_screen_shows_access(self):
-        self.set_descriptions(lambda description: description.split(". ")[0] + ".")
+    def test_description_must_say_vektor_permissions_bound_the_access(self):
+        self.set_descriptions(
+            lambda description: description.replace(
+                ", and your Vektor permissions decide which records and actions it can reach", ""
+            )
+        )
         self.assert_check_fails("description must say: The consent screen in Vektor")
+
+    def test_description_must_say_how_to_disconnect(self):
+        self.set_descriptions(
+            lambda description: description.replace(
+                " Select Disconnect there to remove the connection.", ""
+            )
+        )
+        self.assert_check_fails("description must say: Select Disconnect there")
 
     def test_openai_short_description_must_not_name_an_access_level(self):
         self.edit_openai(
@@ -476,21 +495,29 @@ class PackageCheckTest(unittest.TestCase):
         )
         self.assert_check_fails("OpenAI shortDescription must not name an access level")
 
-    def test_openai_capability_must_not_name_an_access_level(self):
-        self.edit_openai(
-            lambda openai: openai["interface"].update(capabilities=["Check paperwork", "READ-ONLY"])
-        )
-        self.assert_check_fails("OpenAI capabilities[1] must not name an access level")
+    def test_openai_capability_must_name_a_task(self):
+        for capability in ("Read", "write", "Read/Write", "READ-ONLY"):
+            with self.subTest(capability=capability):
+                self.edit_openai(
+                    lambda openai, capability=capability: openai["interface"].update(
+                        capabilities=["Check freight paperwork", capability]
+                    )
+                )
+                self.assert_check_fails("OpenAI capabilities[1] must name a task")
 
     def test_openai_long_description_must_say_where_to_change_access(self):
-        def drop_settings(openai):
-            interface = openai["interface"]
-            interface["longDescription"] = interface["longDescription"].replace(
-                "Settings > MCP", "MCP settings"
-            )
-
-        self.edit_openai(drop_settings)
+        self.set_long_description(
+            lambda description: description.replace("Settings > MCP", "MCP settings")
+        )
         self.assert_check_fails("OpenAI longDescription must say: To change that access later")
+
+    def test_openai_long_description_must_say_vektor_permissions_bound_the_access(self):
+        self.set_long_description(
+            lambda description: description.replace(
+                ", and your Vektor permissions decide which records and actions it can reach", ""
+            )
+        )
+        self.assert_check_fails("OpenAI longDescription must say: The consent screen in Vektor")
 
     def test_icon_must_be_square(self):
         icon = self.preview / ".claude-plugin/icon.png"

@@ -61,15 +61,17 @@ OPENAI_CATEGORIES = (
 )
 OPENAI_LISTING_URLS = ("websiteURL", "supportURL", "privacyPolicyURL", "termsOfServiceURL")
 LINE_BREAKS = ("\n", "\r", "\u2028", "\u2029")
-# Sentences the listing carries about a connection's access, and the access-level wording
-# no listing text uses.
+# Sentences each listing description carries about a connection's access, and the
+# access-level wording no listing text uses.
 ACCESS_SENTENCES = (
-    "The consent screen in Vektor shows the access the connection gets",
+    "The consent screen in Vektor shows the access the connection gets, and your Vektor "
+    "permissions decide which records and actions it can reach.",
     "To change that access later, open Settings > MCP in Vektor and select Manage access for "
-    "the assistant under Connected assistants.",
+    "the assistant under Connected assistants, shown while the connection is active.",
     "Select Disconnect there to remove the connection.",
 )
 ACCESS_LEVEL = re.compile(r"\bread[- ]?only\b", re.IGNORECASE)
+ACCESS_CAPABILITY = re.compile(r"(?:read|write)(?:[- /]?(?:only|write))?", re.IGNORECASE)
 
 
 class UniqueKeyLoader(yaml.SafeLoader):
@@ -276,20 +278,18 @@ def check_access_text(claude: dict, interface: dict) -> None:
     }
     for index, capability in enumerate(interface.get("capabilities") or []):
         texts[f"OpenAI capabilities[{index}]"] = capability
+        require(
+            not (isinstance(capability, str) and ACCESS_CAPABILITY.fullmatch(capability.strip())),
+            f"OpenAI capabilities[{index}] must name a task, not an access level",
+        )
     for field, text in texts.items():
         require(
             not (isinstance(text, str) and ACCESS_LEVEL.search(text)),
             f"{field} must not name an access level: the consent screen shows the access",
         )
-    require(
-        isinstance(claude.get("description"), str) and ACCESS_SENTENCES[0] in claude["description"],
-        f"description must say: {ACCESS_SENTENCES[0]}",
-    )
-    for sentence in ACCESS_SENTENCES:
-        require(
-            sentence in str(interface.get("longDescription", "")),
-            f"OpenAI longDescription must say: {sentence}",
-        )
+    for field in ("description", "OpenAI longDescription"):
+        for sentence in ACCESS_SENTENCES:
+            require(sentence in str(texts[field]), f"{field} must say: {sentence}")
 
 
 def check_marketplace(path: str, source: dict[str, str] | str) -> None:
