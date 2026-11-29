@@ -503,6 +503,8 @@ class PackageCheckTest(unittest.TestCase):
             "New connections have write access.",
             "New connections have write\naccess.",
             "New connections are read\u00a0only.",
+            "New connections are read\n  only.",
+            "New connections are read - write.",
         ):
             with self.subTest(claim=claim):
                 self.set_long_description(lambda description, claim=claim: f"{description} {claim}")

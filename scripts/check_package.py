@@ -72,7 +72,7 @@ ACCESS_SENTENCES = (
     "Select Disconnect there to remove the connection.",
 )
 ACCESS_LEVEL = re.compile(
-    r"\b(?:read[-\s]?only|read\s*/\s*write|read[-\s]write|(?:full|read|write|edit)\s+access)\b",
+    r"\b(?:read ?- ?only|read ?only|read ?[-/] ?write|read write|(?:full|read|write|edit) access)\b",
     re.IGNORECASE,
 )
 ACCESS_CAPABILITY = re.compile(r"(?:read|write)(?:[- /]?(?:only|write))?", re.IGNORECASE)
@@ -287,8 +287,9 @@ def check_access_text(claude: dict, interface: dict) -> None:
             f"OpenAI capabilities[{index}] must name a task, not an access level",
         )
     for field, text in texts.items():
+        # Any run of whitespace, a line break included, reads as one space.
         require(
-            not (isinstance(text, str) and ACCESS_LEVEL.search(text)),
+            not (isinstance(text, str) and ACCESS_LEVEL.search(" ".join(text.split()))),
             f"{field} must not name an access level: the consent screen shows the access",
         )
     for field in ("description", "OpenAI longDescription"):
