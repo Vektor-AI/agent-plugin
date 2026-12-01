@@ -4,8 +4,8 @@ Each release raises the version in `.claude-plugin/plugin.json` and `plugin.json
 
 ## 0.2.10
 
-- Draft to order turns one order draft, such as one made from a rate confirmation upload, into one order. It finds the draft you name, checks it, shows what the order will contain and creates the order only after you approve that summary, then reads the order back. When an answer is lost it checks the draft before trying again, so one approval never makes two orders. Asked to make an order from a file, it points you to uploading it in Vektor and offers to finish the draft.
-- The company check in every workflow now also covers drafts.
+- Draft to order turns one order draft, such as one made from a rate confirmation upload, into one order. It finds the draft you name, checks it, corrects it only with values you give or a matched customer or broker, shows what the order will contain and creates the order only after you approve that summary, then reads the order back. When an answer is lost it checks the draft before trying again, so one approval never makes two orders. Asked to make an order from a file, it points you to uploading it in Vektor and offers to finish the draft.
+- The company check in every workflow now also covers drafts, and setup says which workflow can change a draft.
 
 ## 0.2.9
 
