@@ -25,7 +25,7 @@ Find the draft the user means, check it, show what the order will contain, and c
    - Any other NotFound, such as `DRAFT_DELETED` or `DRAFT_NOT_FOUND`: say the draft was not found, that it may be deleted or belong to another user or company, and stop.
    - A split plan with points (`fields.splitPlan`): a person submits it from the order composer in Vektor. Say so and stop.
 4. **Customer or broker.** The order needs an existing customer or broker: `fields.customerId` or `fields.brokerId`. A broker read from the document (`fields.extractedBroker`) is not one, and converting with only that would create a new broker. Without one, call `drafts_Draft_ClientLookup` with the draft's id and the signals the draft holds: the name as written, email addresses, domain, MC or DOT. With none of them, ask the user which existing customer or broker it is.
-   - `CLIENT_LOOKUP_DECISION_AUTO`: set the recommended candidate on the draft (step 5), and in the summary mark it as matched automatically, with its evidence.
+   - `CLIENT_LOOKUP_DECISION_AUTO`: when the user asked to convert the draft, set the recommended candidate on it (step 5); when they asked only to read or check it, report the match without setting it. In the summary mark it as matched automatically, with its evidence.
    - `CLIENT_LOOKUP_DECISION_SUGGEST` or `CLIENT_LOOKUP_DECISION_CONFLICT`: show the candidates with their evidence and ask which one.
    - `CLIENT_LOOKUP_DECISION_NONE`: ask the user which existing customer or broker to use. If it is not in Vektor yet, say a person adds it in Vektor first.
    - Never create a customer or broker, and never convert a draft that has neither.
