@@ -1,6 +1,6 @@
 # Recovery after a conversion
 
-Vektor returns the first order when the same draft is converted again, so the safe repair for an unknown outcome is to read the draft and, only when it is still pending, convert that same draft once more. Never convert a different draft, never make a new draft, and never patch a draft to get past a conversion error.
+Converting the same draft again never makes a second order from it: Vektor answers with the order the first conversion made, or finishes that conversion. So the safe repair for an unknown outcome is to read the draft and, when it is still pending, convert that same draft once more. An order search by reference is no evidence either way: an order with the same reference may be another load. Never convert a different draft, never make a new draft, and never patch a draft to get past a conversion error.
 
 Once any conversion of this draft in this conversation ended with an unknown outcome, treat every later answer that is not an order as unknown too, never as a failure.
 
