@@ -89,7 +89,7 @@ Ask in your own words. To pick a skill yourself, run a Claude Code command below
 | What delivery exceptions should the next shift know about? | `/vektor:dispatch-exceptions` |
 | Which Vektor company are you connected to? | `/vektor:setup` |
 
-Replace the example IDs with references from your company. A typical answer includes the source records and what still needs checking. Apart from draft to order, which can make and correct drafts and creates orders only after you approve them, the workflows only read records. Your Vektor permissions determine which records the assistant can see.
+Replace the example IDs with references from your company. A typical answer includes the source records and what still needs checking. Apart from draft to order, which can make and correct drafts and creates orders only after you approve them, the workflows only read records and build the orders exports you ask for. Your Vektor permissions determine which records the assistant can see.
 
 ## Troubleshoot
 
