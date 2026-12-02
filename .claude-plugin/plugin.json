@@ -1,7 +1,7 @@
 {
   "name": "vektor",
   "displayName": "Vektor TMS",
-  "version": "0.2.12",
+  "version": "0.2.13",
   "description": "Vektor TMS workflows for delivery exceptions, manifest and equipment assignments, freight paperwork status, Analytics reporting, and turning an order draft into an order once you approve it. The consent screen in Vektor shows the access the connection gets, and your Vektor permissions decide which records and actions it can reach. To change that access later, open Settings > MCP in Vektor in the company you chose at sign-in and select Manage access for the assistant under Connected assistants, shown while the connection is active. Select Disconnect there to remove the connection.",
   "author": {
     "name": "Vektor TMS",
