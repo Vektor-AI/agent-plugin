@@ -6,7 +6,9 @@ Each release raises the version in `.claude-plugin/plugin.json` and `plugin.json
 
 - Draft to order can now repeat an existing order on new dates: it asks for each new order's dates and reference, makes and corrects one draft per order from the order you name, shows every new order in one summary with what was copied from the original (the rate, stop reference numbers and rate confirmation), and after one approval creates up to 10 orders one at a time, stopping at the first that does not come back as an order. Drafts you do not approve stay in Vektor's order intake.
 - Draft to order now also starts when you ask it to check a draft before converting it, such as its broker or what is missing.
-- After a conversion whose outcome is unknown, draft to order no longer holds back because the earlier conversion came from another conversation: converting the same draft again never makes a second order, whichever conversation sends it.
+- After a conversion whose outcome is unknown, draft to order can offer to convert the same draft again, and does so once you approve it in the current conversation, even when the earlier conversion came from another conversation: converting the same draft again never makes a second order.
+- Draft to order never deletes a draft, even when asked: it says a person can delete it in Vektor's order intake.
+- A yes that also asks for a change, such as taking the rate confirmation off first, now gets the change and a new summary to approve; nothing is converted in that turn.
 
 ## 0.2.13
 
