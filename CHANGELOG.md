@@ -2,6 +2,12 @@
 
 Each release raises the version in `.claude-plugin/plugin.json` and `plugin.json`. Assistants keep an installed plugin on its version until the version changes, so a release without a new version never reaches existing installs.
 
+## 0.2.10
+
+- Draft to order turns one order draft, such as one made from a rate confirmation upload, into one order. It finds the draft you name, checks it, corrects it only with values you give or a matched customer or broker, shows what the order will contain and creates the order only after you approve that summary, then reads the order back. When an answer is lost it checks the draft before trying again, so one approval never makes two orders. Asked to make an order from a file, it points you to uploading it in Vektor and offers to finish the draft.
+- The company check in every workflow now also covers drafts, and setup says which workflow can change a draft.
+- Setup is picked for questions about what the connection can access or how to change that access, and first when the same message also asks for other Vektor work.
+
 ## 0.2.9
 
 - Setup, the README and the listing descriptions say what a connection gives the assistant: the consent screen in Vektor shows its access, your Vektor permissions decide what it can reach, and under Settings > MCP in Vektor you change that access with Manage access or remove the connection with Disconnect. When the same message also asks for a payment, a bank or payout change or another edit, setup says it was not made and leaves it to you in Vektor.

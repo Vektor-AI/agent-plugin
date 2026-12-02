@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Connect Vektor TMS to the assistant or check an existing connection. Use when someone asks how to connect, sign in to or reconnect Vektor, when Vektor tools are missing or signed out, or to confirm which Vektor company the assistant is working in. Makes at most one read-only identity call and changes nothing.
+description: Connect Vektor TMS to the assistant or check an existing Vektor connection. Use when someone asks how to connect, sign in to or reconnect Vektor, what the connection gives the assistant access to or how to change or remove that access, or which Vektor company the assistant is working in, or when Vektor tools are missing or signed out. Use it first when the same message also asks for other Vektor work. Makes at most one read-only identity call and changes nothing.
 license: Apache-2.0
 compatibility: Works with or without a Vektor TMS connection. When connected, uses one read-only identity tool.
 ---
@@ -25,7 +25,7 @@ Get the person connected to the right Vektor company, then hand back to their ta
    - **Codex CLI:** if `codex mcp list` does not show Vektor yet, run `codex mcp add vektor --url https://mcp.vektortms.com/mcp` once. Then run `codex mcp login vektor` and open a new session. To sign in again later, run only `codex mcp login vektor`.
    - **Another assistant:** use the address in any assistant that supports remote MCP over streamable HTTP with OAuth.
    - The [connection guide](https://mcp.vektortms.com/) shows the same steps with copy buttons.
-3. **Explain what the person approves.** The consent screen that opens in Vektor at sign-in shows the access the connection gets; point to it rather than describing that access yourself. The person's Vektor permissions decide which records and actions it can reach. To change that access later, they open Settings, then MCP, in Vektor in the company they chose at sign-in and select Manage access for the assistant under Connected assistants, shown while the connection is active; Disconnect there removes the connection. Whatever access the connection has, these workflows only read records: they never move money, change bank or payout details or edit a record.
+3. **Explain what the person approves.** The consent screen that opens in Vektor at sign-in shows the access the connection gets; point to it rather than describing that access yourself. The person's Vektor permissions decide which records and actions it can reach. To change that access later, they open Settings, then MCP, in Vektor in the company they chose at sign-in and select Manage access for the assistant under Connected assistants, shown while the connection is active; Disconnect there removes the connection. Whatever access the connection has, these workflows never move money, change bank or payout details or change an existing order. Apart from draft to order, which can correct a draft and creates one order from it only after the person approves what it will contain, they only read records.
 4. **Hand back.** Once connected, suggest one task the person can ask for, such as whether a load is on track, which truck has a manifest, which delivered loads still need a POD, or a weekly delivery count.
 
 Stop after reporting the connection state and the next step. Change no settings and make no other Vektor call.

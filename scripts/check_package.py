@@ -40,7 +40,12 @@ SHIPPED_PATHS = (
 )
 COMPANY_CHECK = "- **Company first.**"
 # Skills that look up records and must open with the shared company check.
-COMPANY_CHECK_SKILLS = ("dispatch-exceptions", "document-readiness", "manifest-fleet-context")
+COMPANY_CHECK_SKILLS = (
+    "dispatch-exceptions",
+    "document-readiness",
+    "draft-to-order",
+    "manifest-fleet-context",
+)
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 # OpenAI plugin directory limits for final submission, from
 # https://developers.openai.com/plugins/deploy/submission-errors

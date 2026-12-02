@@ -1,6 +1,6 @@
 # Vektor TMS for your assistant
 
-Check whether a delivery is on track, find the equipment assigned to a manifest, see which delivered loads still need paperwork, and ask for totals such as weekly deliveries. The Vektor plugin gives your assistant workflows for each task. It uses the connection and company access you authorize in Vektor TMS.
+Check whether a delivery is on track, find the equipment assigned to a manifest, see which delivered loads still need paperwork, ask for totals such as weekly deliveries, and turn an order draft into an order. The Vektor plugin gives your assistant workflows for each task. It uses the connection and company access you authorize in Vektor TMS.
 
 ## Get started
 
@@ -68,7 +68,7 @@ Use `https://mcp.vektortms.com/mcp` in assistants that support remote MCP and OA
 ## Data and permissions
 
 - The plugin contains instructions only. It runs no code on your computer and collects no data.
-- The workflows use read-only Vektor tools and stop before changing a record, sending a message or opening a file.
+- The workflows read Vektor records and stop before changing a record, sending a message or opening a file. The one exception, draft to order, can correct a draft with values you give or a matched customer or broker, and creates one order from it only after you approve what it will contain.
 - You approve the connection inside one company. The consent screen in Vektor shows the access the connection gets, and your Vektor permissions decide which records and actions it can reach.
 - Records the assistant reads become part of your conversation with that assistant.
 - To change that access later, open **Settings > MCP** in Vektor in the company you chose at sign-in and select **Manage access** for the assistant under **Connected assistants**, shown while the connection is active. Select **Disconnect** there to remove the connection.
@@ -83,10 +83,11 @@ Ask in your own words. To pick a skill yourself, run a Claude Code command below
 | Is load DEMO-101 still on track for delivery? | `/vektor:dispatch-exceptions` |
 | What truck is assigned to manifest DEMO-M301? | `/vektor:manifest-fleet-context` |
 | Which loads delivered this week still need a POD? | `/vektor:document-readiness` |
+| Turn the draft for reference DEMO-4417 into an order. | `/vektor:draft-to-order` |
 | What delivery exceptions should the next shift know about? | `/vektor:dispatch-exceptions` |
 | Which Vektor company are you connected to? | `/vektor:setup` |
 
-Replace the example IDs with references from your company. A typical answer includes the source records and what still needs checking. The workflows use read-only tools. Your Vektor permissions determine which records the assistant can see.
+Replace the example IDs with references from your company. A typical answer includes the source records and what still needs checking. Apart from draft to order, which can correct a draft and creates an order from it only after you approve it, the workflows only read records. Your Vektor permissions determine which records the assistant can see.
 
 ## Troubleshoot
 
