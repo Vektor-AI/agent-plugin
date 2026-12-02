@@ -4,7 +4,7 @@ Each release raises the version in `.claude-plugin/plugin.json` and `plugin.json
 
 ## 0.2.11
 
-- When you say a conversion lost its answer, draft to order now opens by saying the order may exist, instead of reading a pending draft as no order. After a conversion it sent goes unanswered, it no longer says it did not create the order.
+- When you say a conversion lost its answer and the draft still reads as pending, draft to order now opens by saying the order may exist, instead of reading the pending draft or an empty order search as no order. While a conversion it sent has an unknown outcome, it no longer says it did not create the order.
 
 ## 0.2.10
 
