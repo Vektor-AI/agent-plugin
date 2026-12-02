@@ -20,11 +20,10 @@ Build the orders export the user describes and give them its download link, neve
 3. **Choose the columns.** With no columns named, leave them out: Vektor exports the company's default columns. For named columns, read the company's column list with `export_ColumnConfig_ColumnConfig` and use the ids from its orders list whose names match. Name any column the list does not have and ask whether to export without it. Never invent a column id or reuse one from elsewhere.
 4. **Export once.** Call `export_ExportOrder_Order` with those filters.
    - NotFound "No orders found": no order matches. Say so with the period and filters, and offer to widen them.
-   - "Too many order IDs in batch request": the period holds more orders than one export takes. Split it into shorter periods, such as months or weeks, export each, and say how it was split.
    - "No columns selected": read the column list and export again with the ids the user named, or ask which columns to use.
    - PermissionDenied: the user's Vektor role does not allow exporting orders; a company admin can grant it. Stop.
    - Any other error: report it and stop.
-5. **Give the link.** Pass the export's file id to `core_Storage_SignedURLGet` and give the user its link and file name. Say the link works for about two hours and gives the file to anyone who has it, so share it only with people who may see these orders. When the user says a link stopped working, get a new link for the same file id; export again only when they want current data.
+5. **Give the link.** Pass the export's file id to `core_Storage_SignedURLGet` and give the user its link and file name. Say the link works for about two hours and gives the file to anyone who has it, so share it only with people who may see these orders. When the user says a link stopped working, get a new link for the same file id; export again only when they want current data. If Vektor answers that the file is not found, say the file is no longer available and offer to export the same orders again.
 6. **Report.** Next to the link, give the period and whether it went by first stop or delivery date, the filters and the columns (the company's default or the named ones).
 
 Never open, download, read or paste the file's contents, and never list its rows in the reply, even when asked: give the link, and offer to answer a specific question from a load lookup or analytics instead.
