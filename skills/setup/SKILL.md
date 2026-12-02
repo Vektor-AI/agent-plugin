@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Connect Vektor TMS to the assistant or check an existing connection. Use when someone asks how to connect, sign in to or reconnect Vektor, when Vektor tools are missing or signed out, or to confirm which Vektor company the assistant is working in. Makes at most one read-only identity call and changes nothing.
+description: Connect Vektor TMS to the assistant or check an existing Vektor connection. Use when someone asks how to connect, sign in to or reconnect Vektor, what the connection gives the assistant access to or how to change or remove that access, or which Vektor company the assistant is working in, or when Vektor tools are missing or signed out. Use it first when the same message also asks for other Vektor work. Makes at most one read-only identity call and changes nothing.
 license: Apache-2.0
 compatibility: Works with or without a Vektor TMS connection. When connected, uses one read-only identity tool.
 ---
