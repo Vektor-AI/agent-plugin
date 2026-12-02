@@ -415,16 +415,19 @@ class PackageCheckTest(unittest.TestCase):
         self.assertEqual(with_check, listed)
 
     def test_missing_company_check(self):
-        for skill in package_script().COMPANY_CHECK_SKILLS:
+        script = package_script()
+        for skill in script.COMPANY_CHECK_SKILLS:
             with self.subTest(skill=skill):
                 path = self.preview / "skills" / skill / "SKILL.md"
                 text = path.read_text(encoding="utf-8")
                 line = next(
-                    item for item in text.splitlines() if item.startswith("- **Company first.**")
+                    item for item in text.splitlines() if item.startswith(script.COMPANY_CHECK)
                 )
                 path.write_text(text.replace(line + "\n", "", 1), "utf-8")
-                result = self.check_package()
-                path.write_text(text, "utf-8")
+                try:
+                    result = self.check_package()
+                finally:
+                    path.write_text(text, "utf-8")
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn(f"Missing the company check in {skill}", result.stderr)
 
