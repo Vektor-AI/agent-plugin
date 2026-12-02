@@ -2,6 +2,10 @@
 
 Each release raises the version in `.claude-plugin/plugin.json` and `plugin.json`. Assistants keep an installed plugin on its version until the version changes, so a release without a new version never reaches existing installs.
 
+## 0.2.11
+
+- When you say a conversion lost its answer, draft to order now opens by saying the order may exist, instead of reading a pending draft as no order. After a conversion it sent goes unanswered, it no longer says it did not create the order.
+
 ## 0.2.10
 
 - Draft to order turns one order draft, such as one made from a rate confirmation upload, into one order. It finds the draft you name, checks it, corrects it only with values you give or a matched customer or broker, shows what the order will contain and creates the order only after you approve that summary, then reads the order back. When an answer is lost it checks the draft before trying again, so one approval never makes two orders. Asked to make an order from a file, it points you to uploading it in Vektor and offers to finish the draft.
