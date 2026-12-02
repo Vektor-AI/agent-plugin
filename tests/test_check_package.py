@@ -403,16 +403,16 @@ class PackageCheckTest(unittest.TestCase):
         self.assertIn("The Codex logo and composerIcon must use the plugin icon", result.stderr)
 
     def test_every_company_check_is_listed(self):
-        listed = set(package_script().COMPANY_CHECK_SKILLS)
+        script = package_script()
         with_check = {
             path.parent.name
             for path in (ROOT / "skills").glob("*/SKILL.md")
             if any(
-                line.startswith("- **Company first.**")
+                line.startswith(script.COMPANY_CHECK)
                 for line in path.read_text(encoding="utf-8").splitlines()
             )
         }
-        self.assertEqual(with_check, listed)
+        self.assertEqual(with_check, set(script.COMPANY_CHECK_SKILLS))
 
     def test_missing_company_check(self):
         script = package_script()
