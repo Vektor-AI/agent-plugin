@@ -4,7 +4,7 @@ Each release raises the version in `.claude-plugin/plugin.json` and `plugin.json
 
 ## 0.2.15
 
-- Order export builds the orders spreadsheet you describe, by period, status, invoice status, truck, trailer, driver, broker or customer and with the columns you name, and gives you its download link with how long it works. It never pastes the file's rows into the conversation. A period too large for one export is split into shorter ones.
+- Order export builds the orders spreadsheet you describe, by period, status, invoice status, truck, trailer, driver, dispatcher, broker, customer or equipment type and with the columns you name, and gives you its download link with how long it works. It asks for the dates when you give none and never pastes the file's rows into the conversation.
 
 ## 0.2.14
 

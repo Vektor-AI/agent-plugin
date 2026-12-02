@@ -1,6 +1,6 @@
 # Vektor TMS for your assistant
 
-Check whether a delivery is on track, find the equipment assigned to a manifest, see which delivered loads still need paperwork, ask for totals such as weekly deliveries, turn an order draft into an order, and repeat an existing order on new dates. The Vektor plugin gives your assistant workflows for each task. It uses the connection and company access you authorize in Vektor TMS.
+Check whether a delivery is on track, find the equipment assigned to a manifest, see which delivered loads still need paperwork, ask for totals such as weekly deliveries, export orders as a spreadsheet, turn an order draft into an order, and repeat an existing order on new dates. The Vektor plugin gives your assistant workflows for each task. It uses the connection and company access you authorize in Vektor TMS.
 
 ## Get started
 
