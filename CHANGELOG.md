@@ -2,6 +2,10 @@
 
 Each release raises the version in `.claude-plugin/plugin.json` and `plugin.json`. Assistants keep an installed plugin on its version until the version changes, so a release without a new version never reaches existing installs.
 
+## 0.2.15
+
+- Order export builds the orders spreadsheet you describe, by period, status, invoice status, truck, trailer, driver, broker or customer and with the columns you name, and gives you its download link with how long it works. It never pastes the file's rows into the conversation. A period too large for one export is split into shorter ones.
+
 ## 0.2.14
 
 - Draft to order can now repeat an existing order on new dates: it asks for each new order's dates and reference, makes and corrects one draft per order from the order you name, shows every new order in one summary with what was copied from the original (the rate, stop reference numbers and rate confirmation), and after one approval creates up to 10 orders one at a time, stopping at the first that does not come back as an order. Drafts you do not approve stay in Vektor's order intake.
