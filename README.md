@@ -68,7 +68,7 @@ Use `https://mcp.vektortms.com/mcp` in assistants that support remote MCP and OA
 ## Data and permissions
 
 - The plugin contains instructions only. It runs no code on your computer and collects no data.
-- The workflows read Vektor records and stop before changing a record, sending a message or opening a file. The one exception, draft to order, can correct a draft with values you give or a matched customer or broker, and creates one order from it only after you approve what it will contain. Asked to repeat an existing order, it makes one draft per new order from that order and creates up to 10 orders after you approve them together. Order export builds the orders spreadsheet you describe and gives you its download link, which works for about two hours; the assistant does not open the file.
+- The workflows read Vektor records and stop before changing a record, sending a message or opening a file. The one exception, draft to order, can correct a draft with values you give or a matched customer or broker, and creates one order from it only after you approve what it will contain. Asked to repeat an existing order, it makes one draft per new order from that order and creates up to 10 orders after you approve them together. Order export builds the orders spreadsheet you describe and gives you its download link, which works for about two hours; the assistant does not open the file. Fleet status gives each truck's, trailer's or driver's last known place and a driver's hours of service as Vektor last received them, with their time and source, and leaves out coordinates and contact details.
 - You approve the connection inside one company. The consent screen in Vektor shows the access the connection gets, and your Vektor permissions decide which records and actions it can reach.
 - Records the assistant reads become part of your conversation with that assistant.
 - To change that access later, open **Settings > MCP** in Vektor in the company you chose at sign-in and select **Manage access** for the assistant under **Connected assistants**, shown while the connection is active. Select **Disconnect** there to remove the connection.
@@ -84,6 +84,7 @@ Ask in your own words. To pick a skill yourself, run a Claude Code command below
 | What truck is assigned to manifest DEMO-M301? | `/vektor:manifest-fleet-context` |
 | Which loads delivered this week still need a POD? | `/vektor:document-readiness` |
 | Export last week's delivered orders as a spreadsheet. | `/vektor:order-export` |
+| Where is truck 104, and how many driving hours does its driver have left? | `/vektor:fleet-status` |
 | Turn the draft for reference DEMO-4417 into an order. | `/vektor:draft-to-order` |
 | Repeat order 1042 for Thursday with reference DEMO-5501. | `/vektor:draft-to-order` |
 | What delivery exceptions should the next shift know about? | `/vektor:dispatch-exceptions` |
