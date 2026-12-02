@@ -4,7 +4,7 @@ Each release raises the version in `.claude-plugin/plugin.json` and `plugin.json
 
 ## 0.2.16
 
-- New fleet status skill: where a truck, trailer or driver was last located, which trucks are empty and when, who drives a truck and which trailer it pulls, and how many hours of service a driver has left. Each reading comes with its time and source and is called the last known one; coordinates and drivers' contact details are left out, and the assistant changes nothing.
+- New fleet status skill: where a truck, trailer or driver was last located, which trucks are empty and when, who drives a truck and which trailer it pulls, and how many hours of service a driver has left. Each position is called the last known one, with its time and source; hours of service come with when Vektor last received them; coordinates and drivers' contact details are left out, and the assistant changes nothing.
 
 ## 0.2.15
 
