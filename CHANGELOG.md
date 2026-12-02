@@ -2,6 +2,10 @@
 
 Each release raises the version in `.claude-plugin/plugin.json` and `plugin.json`. Assistants keep an installed plugin on its version until the version changes, so a release without a new version never reaches existing installs.
 
+## 0.2.13
+
+- After a conversion whose outcome Vektor did not confirm, draft to order no longer says the conversion failed, that it did not create the order or that the draft was never converted. It reports what Vektor answered and what each check showed, and leaves open whether the order exists.
+
 ## 0.2.12
 
 - When the Analytics warehouse is not available, analytics now answers how many orders there are over a period, overall or by status, invoice status, truck, driver, trailer, broker or dispatcher, from Vektor's order counts, and says they go by each order's first stop date. When a report is too large to return or comes back cut, it asks for fewer rows instead of presenting part of it as the whole, and combines shorter periods from their sums rather than averaging rates.
