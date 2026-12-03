@@ -44,6 +44,7 @@ COMPANY_CHECK_SKILLS = (
     "dispatch-exceptions",
     "document-readiness",
     "draft-to-order",
+    "fleet-status",
     "manifest-fleet-context",
     "order-export",
 )

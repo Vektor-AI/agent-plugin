@@ -2,6 +2,10 @@
 
 Each release raises the version in `.claude-plugin/plugin.json` and `plugin.json`. Assistants keep an installed plugin on its version until the version changes, so a release without a new version never reaches existing installs.
 
+## 0.2.16
+
+- New fleet status skill: where a truck, trailer or driver was last located, which trucks are empty and when, who drives a truck and which trailer it pulls, and how many hours of service a driver has left. Each position is called the last known one, with its time and source; hours of service come with when Vektor last received them; coordinates and drivers' contact details are left out, and the assistant changes nothing.
+
 ## 0.2.15
 
 - Order export builds the orders spreadsheet you describe, by period, status, invoice status, truck, trailer, driver, dispatcher, broker, customer or equipment type and with the columns you name, and gives you its download link with how long it works. It asks for the dates when you give none and never pastes the file's rows into the conversation.
