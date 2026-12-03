@@ -1,3 +1,4 @@
+import importlib.util
 import json
 import os
 import shutil
@@ -8,6 +9,15 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def package_script():
+    spec = importlib.util.spec_from_file_location(
+        "check_package", ROOT / "scripts" / "check_package.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 class PackageCheckTest(unittest.TestCase):
@@ -393,13 +403,21 @@ class PackageCheckTest(unittest.TestCase):
         self.assertIn("The Codex logo and composerIcon must use the plugin icon", result.stderr)
 
     def test_missing_company_check(self):
-        skill = "skills/document-readiness/SKILL.md"
-        text = (self.preview / skill).read_text(encoding="utf-8")
-        line = next(item for item in text.splitlines() if item.startswith("- **Company first.**"))
-        self.replace_in(skill, line + "\n", "")
-        result = self.check_package()
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("Missing the company check in document-readiness", result.stderr)
+        script = package_script()
+        for skill in script.COMPANY_CHECK_SKILLS:
+            with self.subTest(skill=skill):
+                path = self.preview / "skills" / skill / "SKILL.md"
+                text = path.read_text(encoding="utf-8")
+                line = next(
+                    item for item in text.splitlines() if item.startswith(script.COMPANY_CHECK)
+                )
+                path.write_text(text.replace(line + "\n", "", 1), "utf-8")
+                try:
+                    result = self.check_package()
+                finally:
+                    path.write_text(text, "utf-8")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(f"Missing the company check in {skill}", result.stderr)
 
     def edit_openai(self, edit):
         self.edit_json("plugin.json", lambda value: edit(value["extensions"]["com.openai"]))

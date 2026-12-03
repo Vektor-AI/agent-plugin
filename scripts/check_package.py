@@ -45,6 +45,7 @@ COMPANY_CHECK_SKILLS = (
     "document-readiness",
     "draft-to-order",
     "manifest-fleet-context",
+    "order-export",
 )
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 # OpenAI plugin directory limits for final submission, from
