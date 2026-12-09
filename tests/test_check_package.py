@@ -1,3 +1,4 @@
+import importlib.util
 import json
 import os
 import shutil
@@ -8,6 +9,15 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def package_script():
+    spec = importlib.util.spec_from_file_location(
+        "check_package", ROOT / "scripts" / "check_package.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 class PackageCheckTest(unittest.TestCase):
@@ -292,7 +302,10 @@ class PackageCheckTest(unittest.TestCase):
     def test_manifest_change_needs_a_new_version(self):
         base = self.snapshot()
         for manifest in ("plugin.json", ".claude-plugin/plugin.json"):
-            self.edit_json(manifest, lambda value: value.update(description="Changed description."))
+            self.edit_json(
+                manifest,
+                lambda value: value.update(description=value["description"] + " Changed."),
+            )
         result = self.check_package(base)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Raise the plugin version: .claude-plugin/plugin.json changed", result.stderr)
@@ -389,14 +402,185 @@ class PackageCheckTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("The Codex logo and composerIcon must use the plugin icon", result.stderr)
 
+    def test_every_company_check_is_listed(self):
+        script = package_script()
+        with_check = {
+            path.parent.name
+            for path in (ROOT / "skills").glob("*/SKILL.md")
+            if any(
+                line.startswith(script.COMPANY_CHECK)
+                for line in path.read_text(encoding="utf-8").splitlines()
+            )
+        }
+        self.assertEqual(with_check, set(script.COMPANY_CHECK_SKILLS))
+
     def test_missing_company_check(self):
-        skill = "skills/document-readiness/SKILL.md"
-        text = (self.preview / skill).read_text(encoding="utf-8")
-        line = next(item for item in text.splitlines() if item.startswith("- **Company first.**"))
-        self.replace_in(skill, line + "\n", "")
+        script = package_script()
+        for skill in script.COMPANY_CHECK_SKILLS:
+            with self.subTest(skill=skill):
+                path = self.preview / "skills" / skill / "SKILL.md"
+                text = path.read_text(encoding="utf-8")
+                line = next(
+                    item for item in text.splitlines() if item.startswith(script.COMPANY_CHECK)
+                )
+                path.write_text(text.replace(line + "\n", "", 1), "utf-8")
+                try:
+                    result = self.check_package()
+                finally:
+                    path.write_text(text, "utf-8")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(f"Missing the company check in {skill}", result.stderr)
+
+    def edit_openai(self, edit):
+        self.edit_json("plugin.json", lambda value: edit(value["extensions"]["com.openai"]))
+
+    def assert_check_fails(self, message):
         result = self.check_package()
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("Missing the company check in document-readiness", result.stderr)
+        self.assertIn(message, result.stderr)
+
+    def test_openai_short_description_limit(self):
+        self.edit_openai(lambda openai: openai["interface"].update(shortDescription="x" * 31))
+        self.assert_check_fails("OpenAI shortDescription must be one line of at most 30")
+
+    def test_openai_developer_name_one_line(self):
+        self.edit_openai(lambda openai: openai["interface"].update(developerName="Vektor\nTMS"))
+        self.assert_check_fails("OpenAI developerName must be one line of at most 80")
+
+    def test_openai_unknown_category(self):
+        self.edit_openai(lambda openai: openai["interface"].update(category="Logistics"))
+        self.assert_check_fails("OpenAI category must be one of")
+
+    def test_openai_missing_support_url(self):
+        self.edit_openai(lambda openai: openai["interface"].pop("supportURL"))
+        self.assert_check_fails("OpenAI supportURL must be an https URL")
+
+    def test_openai_support_url_disagrees(self):
+        self.edit_openai(
+            lambda openai: openai["interface"].update(supportURL="https://example.com/help")
+        )
+        self.assert_check_fails("Manifests disagree on the support or website URL")
+
+    def test_openai_prompts_must_differ(self):
+        def duplicate(openai):
+            prompts = openai["interface"]["defaultPrompt"]
+            prompts[1] = "  " + prompts[0].replace(" ", "  ")
+
+        self.edit_openai(duplicate)
+        self.assert_check_fails("OpenAI defaultPrompt entries must differ")
+
+    def test_openai_prompt_mention(self):
+        def mention(openai):
+            openai["interface"]["defaultPrompt"][0] = "Ask @vektor for loads"
+
+        self.edit_openai(mention)
+        self.assert_check_fails("OpenAI defaultPrompt must be at most 3 lines")
+
+    def test_openai_at_most_three_prompts(self):
+        self.edit_openai(lambda openai: openai["interface"]["defaultPrompt"].append("List loads"))
+        self.assert_check_fails("OpenAI defaultPrompt must be at most 3 lines")
+
+    def test_openai_onboarding_skill_must_exist(self):
+        for value in ("./skills/missing/SKILL.md", "./skills/setup", "skills/setup/SKILL.md", 5):
+            with self.subTest(value=value):
+                self.edit_openai(lambda openai, value=value: openai.update(onboardingSkill=value))
+                self.assert_check_fails("OpenAI onboardingSkill must be ./skills/<name>/SKILL.md")
+
+    def set_descriptions(self, edit):
+        for manifest in ("plugin.json", ".claude-plugin/plugin.json"):
+            self.edit_json(
+                manifest, lambda value: value.update(description=edit(value["description"]))
+            )
+
+    def set_long_description(self, edit):
+        def update(openai):
+            interface = openai["interface"]
+            interface["longDescription"] = edit(interface["longDescription"])
+
+        self.edit_openai(update)
+
+    def test_description_must_not_name_an_access_level(self):
+        self.set_descriptions(lambda description: "Read-only " + description)
+        self.assert_check_fails("description must not name an access level")
+
+    def test_description_must_say_vektor_permissions_bound_the_access(self):
+        self.set_descriptions(
+            lambda description: description.replace(
+                ", and your Vektor permissions decide which records and actions it can reach", ""
+            )
+        )
+        self.assert_check_fails("description must say: The consent screen in Vektor")
+
+    def test_description_must_say_how_to_disconnect(self):
+        self.set_descriptions(
+            lambda description: description.replace(
+                " Select Disconnect there to remove the connection.", ""
+            )
+        )
+        self.assert_check_fails("description must say: Select Disconnect there")
+
+    def test_openai_short_description_must_not_name_an_access_level(self):
+        for text in ("Read only workflows", "Read/write freight workflows"):
+            with self.subTest(text=text):
+                self.edit_openai(
+                    lambda openai, text=text: openai["interface"].update(shortDescription=text)
+                )
+                self.assert_check_fails("OpenAI shortDescription must not name an access level")
+
+    def test_openai_long_description_must_not_name_an_access_level(self):
+        manifest = json.loads((self.preview / "plugin.json").read_text(encoding="utf-8"))
+        original = manifest["extensions"]["com.openai"]["interface"]["longDescription"]
+        for claim in (
+            "New connections get full access.",
+            "New connections have write access.",
+            "New connections have write\naccess.",
+            "New connections are read\u00a0only.",
+            "New connections are read\n  only.",
+            "New connections are read - write.",
+        ):
+            with self.subTest(claim=claim):
+                self.set_long_description(lambda _, claim=claim: f"{original} {claim}")
+                self.assert_check_fails("OpenAI longDescription must not name an access level")
+
+    def test_openai_capability_must_not_name_an_access_level(self):
+        for capability in ("Full access", "Write access", "Read/write records"):
+            with self.subTest(capability=capability):
+                self.edit_openai(
+                    lambda openai, capability=capability: openai["interface"].update(
+                        capabilities=[capability]
+                    )
+                )
+                self.assert_check_fails("OpenAI capabilities[0] must not name an access level")
+
+    def test_openai_capability_must_name_a_task(self):
+        for capability in ("Read", "write", "Read/Write", "READ-ONLY"):
+            with self.subTest(capability=capability):
+                self.edit_openai(
+                    lambda openai, capability=capability: openai["interface"].update(
+                        capabilities=["Check freight paperwork", capability]
+                    )
+                )
+                self.assert_check_fails("OpenAI capabilities[1] must name a task")
+
+    def test_openai_long_description_must_say_where_to_change_access(self):
+        self.set_long_description(
+            lambda description: description.replace("Settings > MCP", "MCP settings")
+        )
+        self.assert_check_fails("OpenAI longDescription must say: To change that access later")
+
+    def test_openai_long_description_must_say_vektor_permissions_bound_the_access(self):
+        self.set_long_description(
+            lambda description: description.replace(
+                ", and your Vektor permissions decide which records and actions it can reach", ""
+            )
+        )
+        self.assert_check_fails("OpenAI longDescription must say: The consent screen in Vektor")
+
+    def test_icon_must_be_square(self):
+        icon = self.preview / ".claude-plugin/icon.png"
+        header = b"\x89PNG\r\n\x1a\n" + b"\x00\x00\x00\rIHDR"
+        icon.write_bytes(header + (64).to_bytes(4, "big") + (32).to_bytes(4, "big") + b"\x08")
+        self.assert_check_fails("must be square, from 48 to 4096 pixels, not 64x32")
 
 
 if __name__ == "__main__":

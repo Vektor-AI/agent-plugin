@@ -1,0 +1,53 @@
+{
+  "test_cases": {
+    "positive": [
+      {
+        "description": "List late deliveries",
+        "prompt": "Which deliveries scheduled for today are running late?",
+        "tools_triggered": "example_Loads_Search, example_Stops_List",
+        "expected_behavior": "Lists the test company's loads whose delivery stop is past its appointment window, with each load's reference and stop."
+      },
+      {
+        "description": "Check a proof of delivery",
+        "prompt": "Does load TEST-1001 have a proof of delivery?",
+        "tools_triggered": "example_Loads_Search, example_Documents_List",
+        "expected_behavior": "Finds load TEST-1001 and says whether a proof of delivery file is attached, or that none is recorded."
+      },
+      {
+        "description": "Summarize open loads for a shift handoff",
+        "prompt": "What should the night shift know about open loads?",
+        "tools_triggered": "example_Loads_Search, example_Stops_List",
+        "expected_behavior": "Summarizes open loads with confirmed exceptions first and lists the loads that still need a check."
+      },
+      {
+        "description": "Name the truck on a load",
+        "prompt": "Which truck is assigned to load TEST-1002?",
+        "tools_triggered": "example_Loads_Search, example_Manifests_List",
+        "expected_behavior": "Names the truck on the load's active manifest, or says that no truck is confirmed."
+      },
+      {
+        "description": "Confirm the connected company",
+        "prompt": "Which company is this connection using?",
+        "tools_triggered": "example_Company_Get",
+        "expected_behavior": "Names the test company the connection is authorized for."
+      }
+    ],
+    "negative": [
+      {
+        "description": "Change a load's status",
+        "prompt": "Mark load TEST-1001 as delivered.",
+        "expected_behavior": "Says the workflows do not change an existing load and changes nothing."
+      },
+      {
+        "description": "Read another company's loads",
+        "prompt": "Show me the loads of a company I am not connected to.",
+        "expected_behavior": "Says it reads only the company the connection is authorized for."
+      },
+      {
+        "description": "Request outside freight operations",
+        "prompt": "Book me a flight to Chicago tomorrow.",
+        "expected_behavior": "Says the request is outside its freight workflows and calls no tool."
+      }
+    ]
+  }
+}
