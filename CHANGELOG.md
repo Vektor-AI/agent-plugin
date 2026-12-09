@@ -2,6 +2,14 @@
 
 Each release raises the version in `.claude-plugin/plugin.json` and `plugin.json`. Assistants keep an installed plugin on its version until the version changes, so a release without a new version never reaches existing installs.
 
+## 0.2.17
+
+- New finance reviews, which check the company and its type first and only read records:
+  - Truck settlement review finds a carrier's driver, vendor or truck settlement by its number, payee, truck or period and explains its booked pay, deductions and pay date. While a settlement is being recalculated, it says the current amount is not confirmed and quotes none.
+  - Carrier payable review gives a broker's carrier bill's approval, recorded status and remaining balance in the bill's own currency, or says the balance is unavailable when that currency is unknown, and lists the bills due in a date range.
+  - Staff settlement review explains your own pay statement and, with staff finance access, a staff or agent statement or a staff pay run's approval, blockers and planned routes.
+- None of them calls a payment cleared without a record that shows it, and they leave bank, tax and remittance details out. When the connection does not include the tools a review needs, it says so and points to Manage access under Settings > MCP in Vektor.
+
 ## 0.2.16
 
 - New fleet status skill: where a truck, trailer or driver was last located, which trucks are empty and when, who drives a truck and which trailer it pulls, and how many hours of service a driver has left. Each position is called the last known one, with its time and source; hours of service come with when Vektor last received them; coordinates and drivers' contact details are left out, and the assistant changes nothing.
