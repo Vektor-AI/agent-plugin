@@ -6,7 +6,7 @@ Each release raises the version in `.claude-plugin/plugin.json` and `plugin.json
 
 - New finance reviews, which check the company and its type first and only read records:
   - Truck settlement review finds a carrier's driver, vendor or truck settlement by its number, payee, truck or period and explains its booked pay, deductions and pay date. While a settlement is being recalculated, or when a pay line's currency is unknown, it says the amount is not confirmed and quotes none.
-  - Carrier payable review gives a broker's carrier bill's approval, recorded status and remaining balance in the bill's own currency, or says the balance is unavailable when that currency is unknown or the user's role hides the amount, and lists the bills due in a date range.
+  - Carrier payable review gives a broker's carrier bill's approval, recorded status and remaining balance in the bill's own currency, or says the balance is unavailable when that currency is unknown or the user's role hides the amount, and lists the bills still to pay in a due-date range.
   - Staff settlement review explains your own pay statement and, with staff finance access, a staff or agent statement or a staff pay run's approval, blockers and planned routes.
 - None of them calls a payment cleared without a record that shows it, and they leave bank, tax and remittance details out. When a review's tools are not in the chat, it says that the connection's access may leave them out or the assistant may have dropped tools from a long list, and points to Manage access under Settings > MCP in Vektor.
 
