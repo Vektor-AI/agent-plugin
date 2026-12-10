@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "vektor",
-  "version": "0.2.16",
-  "description": "Vektor TMS workflows for delivery exceptions, manifest and equipment assignments, freight paperwork status, Analytics reporting, orders spreadsheets, fleet locations and drivers' hours of service, and creating orders once you approve them, from an order draft or by repeating an existing order on new dates. The consent screen in Vektor shows the access the connection gets, and your Vektor permissions decide which records and actions it can reach. To change that access later, open Settings > MCP in Vektor in the company you chose at sign-in and select Manage access for the assistant under Connected assistants, shown while the connection is active. Select Disconnect there to remove the connection.",
+  "version": "0.2.17",
+  "description": "Vektor TMS workflows for delivery exceptions, manifest and equipment assignments, freight paperwork status, Analytics reporting, orders spreadsheets, fleet locations and drivers' hours of service, truck settlement, carrier bill and staff pay reviews, and creating orders once you approve them, from an order draft or by repeating an existing order on new dates. The consent screen in Vektor shows the access the connection gets, and your Vektor permissions decide which records and actions it can reach. To change that access later, open Settings > MCP in Vektor in the company you chose at sign-in and select Manage access for the assistant under Connected assistants, shown while the connection is active. Select Disconnect there to remove the connection.",
   "author": {
     "name": "Vektor TMS",
     "url": "https://vektortms.com/"
@@ -25,7 +25,7 @@
       "interface": {
         "displayName": "Vektor TMS",
         "shortDescription": "Freight operations workflows",
-        "longDescription": "Check delivery exceptions, manifest and equipment assignments, freight paperwork status, and Analytics reporting in Vektor TMS, see where trucks, trailers and drivers were last located and drivers' hours of service, export orders as a spreadsheet, turn an order draft into one order once you approve what it will contain, and repeat an existing order on new dates. Apart from correcting drafts, making the drafts that repeat an order you name and creating the orders you approve, up to 10 at a time, the workflows only read records and build the orders exports you ask for, on the Vektor connection you authorize for one company. The consent screen in Vektor shows the access the connection gets, and your Vektor permissions decide which records and actions it can reach. To change that access later, open Settings > MCP in Vektor in the company you chose at sign-in and select Manage access for the assistant under Connected assistants, shown while the connection is active. Select Disconnect there to remove the connection.",
+        "longDescription": "Check delivery exceptions, manifest and equipment assignments, freight paperwork status, and Analytics reporting in Vektor TMS, see where trucks, trailers and drivers were last located and drivers' hours of service, review truck settlements, carrier bills and staff pay, export orders as a spreadsheet, turn an order draft into one order once you approve what it will contain, and repeat an existing order on new dates. Apart from correcting drafts, making the drafts that repeat an order you name and creating the orders you approve, up to 10 at a time, the workflows only read records and build the orders exports you ask for, on the Vektor connection you authorize for one company. The consent screen in Vektor shows the access the connection gets, and your Vektor permissions decide which records and actions it can reach. To change that access later, open Settings > MCP in Vektor in the company you chose at sign-in and select Manage access for the assistant under Connected assistants, shown while the connection is active. Select Disconnect there to remove the connection.",
         "developerName": "Vektor TMS",
         "category": "Business & Operations",
         "capabilities": [
@@ -36,7 +36,8 @@
           "Turn a draft into an order",
           "Repeat an existing order",
           "Export orders as a spreadsheet",
-          "Check fleet locations and hours"
+          "Check fleet locations and hours",
+          "Review settlements, carrier bills and staff pay"
         ],
         "websiteURL": "https://vektortms.com/",
         "supportURL": "https://vektortms.com/contact",

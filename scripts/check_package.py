@@ -41,12 +41,15 @@ SHIPPED_PATHS = (
 COMPANY_CHECK = "- **Company first.**"
 # Skills that look up records and must open with the shared company check.
 COMPANY_CHECK_SKILLS = (
+    "carrier-payable-review",
     "dispatch-exceptions",
     "document-readiness",
     "draft-to-order",
     "fleet-status",
     "manifest-fleet-context",
     "order-export",
+    "staff-settlement-review",
+    "truck-settlement-review",
 )
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 # OpenAI plugin directory limits for final submission, from

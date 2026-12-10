@@ -1,6 +1,6 @@
 # Vektor TMS for your assistant
 
-Check whether a delivery is on track, find the equipment assigned to a manifest, see which delivered loads still need paperwork, ask for totals such as weekly deliveries, see where a truck was last located and how many hours its driver has left, export orders as a spreadsheet, turn an order draft into an order, and repeat an existing order on new dates. The Vektor plugin gives your assistant workflows for each task. It uses the connection and company access you authorize in Vektor TMS.
+Check whether a delivery is on track, find the equipment assigned to a manifest, see which delivered loads still need paperwork, ask for totals such as weekly deliveries, see where a truck was last located and how many hours its driver has left, export orders as a spreadsheet, turn an order draft into an order, repeat an existing order on new dates, and review truck settlements, carrier bills and staff pay. The Vektor plugin gives your assistant workflows for each task. It uses the connection and company access you authorize in Vektor TMS.
 
 ## Get started
 
@@ -68,7 +68,7 @@ Use `https://mcp.vektortms.com/mcp` in assistants that support remote MCP and OA
 ## Data and permissions
 
 - The plugin contains instructions only. It runs no code on your computer and collects no data.
-- The workflows read Vektor records and stop before changing a record, sending a message or opening a file. The one exception, draft to order, can correct a draft with values you give or a matched customer or broker, and creates one order from it only after you approve what it will contain. Asked to repeat an existing order, it makes one draft per new order from that order and creates up to 10 orders after you approve them together. Order export builds the orders spreadsheet you describe and gives you its download link, which works for about two hours; the assistant does not open the file. Fleet status gives each truck's, trailer's or driver's last known place and a driver's hours of service as Vektor last received them, with their time and source, and leaves out coordinates and contact details.
+- The workflows read Vektor records and stop before changing a record, sending a message or opening a file. The one exception, draft to order, can correct a draft with values you give or a matched customer or broker, and creates one order from it only after you approve what it will contain. Asked to repeat an existing order, it makes one draft per new order from that order and creates up to 10 orders after you approve them together. Order export builds the orders spreadsheet you describe and gives you its download link, which works for about two hours; the assistant does not open the file. Fleet status gives each truck's, trailer's or driver's last known place and a driver's hours of service as Vektor last received them, with their time and source, and leaves out coordinates and contact details. The finance reviews read settlements, carrier bills and staff pay statements, quote an amount only in the currency the record gives it, and leave bank, tax and remittance details out.
 - You approve the connection inside one company. The consent screen in Vektor shows the access the connection gets, and your Vektor permissions decide which records and actions it can reach.
 - Records the assistant reads become part of your conversation with that assistant.
 - To change that access later, open **Settings > MCP** in Vektor in the company you chose at sign-in and select **Manage access** for the assistant under **Connected assistants**, shown while the connection is active. Select **Disconnect** there to remove the connection.
@@ -87,10 +87,16 @@ Ask in your own words. To pick a skill yourself, run a Claude Code command below
 | Where is truck 104, and how many driving hours does its driver have left? | `/vektor:fleet-status` |
 | Turn the draft for reference DEMO-4417 into an order. | `/vektor:draft-to-order` |
 | Repeat order 1042 for Thursday with reference DEMO-5501. | `/vektor:draft-to-order` |
+| Why is driver settlement DEMO-STL-301 still being recalculated? | `/vektor:truck-settlement-review` |
+| Is carrier bill DEMO-AP-401 approved, and how much do we still owe on it? | `/vektor:carrier-payable-review` |
+| Can you explain my own staff pay statement for last week? | `/vektor:staff-settlement-review` |
+| What is blocking approval of the Office staff pay run? | `/vektor:staff-settlement-review` |
 | What delivery exceptions should the next shift know about? | `/vektor:dispatch-exceptions` |
 | Which Vektor company are you connected to? | `/vektor:setup` |
 
 Replace the example IDs with references from your company. A typical answer includes the source records and what still needs checking. Apart from draft to order, which can make and correct drafts and creates orders only after you approve them, the workflows only read records and build the orders exports you ask for. Your Vektor permissions determine which records the assistant can see.
+
+Truck settlement review is for carrier companies and carrier bill review for broker companies; a hybrid company can use both. Staff settlement review works in either: your own pay statement needs access to your own pay in Vektor, and another person's statement or a staff pay run needs staff finance access.
 
 ## Troubleshoot
 

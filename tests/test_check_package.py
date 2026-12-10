@@ -414,6 +414,16 @@ class PackageCheckTest(unittest.TestCase):
         }
         self.assertEqual(with_check, set(script.COMPANY_CHECK_SKILLS))
 
+    def test_finance_reviews_check_the_company(self):
+        script = package_script()
+        for skill in (
+            "carrier-payable-review",
+            "staff-settlement-review",
+            "truck-settlement-review",
+        ):
+            with self.subTest(skill=skill):
+                self.assertIn(skill, script.COMPANY_CHECK_SKILLS)
+
     def test_missing_company_check(self):
         script = package_script()
         for skill in script.COMPANY_CHECK_SKILLS:
