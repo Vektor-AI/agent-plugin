@@ -1,6 +1,6 @@
 ---
 name: analytics
-description: Answer aggregate and trend questions about the connected Vektor TMS company's loads (orders), manifests, revenue and costs, from its Analytics warehouse with validated read-only SQL or from a named Vektor report. Use for counts, totals, averages and rates over a period, such as average rate per mile, revenue per mile or fuel cost per mile for a month, breakdowns by week, customer, lane or truck, and how current the data is, including questions a Vektor report tool answers. For one load's status use dispatch-exceptions; for one load's paperwork use document-readiness; for a spreadsheet or CSV file of orders use order-export.
+description: Answer aggregate and trend questions about the connected Vektor TMS company's loads (orders), manifests, revenue and costs, from its Analytics warehouse with validated read-only SQL or from a named Vektor report. Use for counts, totals, averages and rates over a period, such as average rate per mile, revenue per mile, driver pay per mile or fuel cost per mile for a month, breakdowns by week, customer, lane or truck, and how current the data is, including questions a Vektor report tool answers. For one load's status use dispatch-exceptions; for one load's paperwork use document-readiness; for a spreadsheet or CSV file of orders use order-export.
 license: Apache-2.0
 compatibility: Requires a signed-in Vektor TMS connection (remote MCP) with Analytics, the order statistics read or a named Vektor report available to the company. Uses read-only tools.
 ---
