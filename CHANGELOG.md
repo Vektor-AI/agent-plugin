@@ -2,6 +2,10 @@
 
 Each release raises the version in `.claude-plugin/plugin.json` and `plugin.json`. Assistants keep an installed plugin on its version until the version changes, so a release without a new version never reaches existing installs.
 
+## 0.2.18
+
+- Truck settlement review also starts when you ask what a driver, truck or vendor netted or was paid across several settlements or pay periods.
+
 ## 0.2.17
 
 - New finance reviews, which check the company and its type first and only read records:
