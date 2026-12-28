@@ -7,7 +7,7 @@ People get the plugin from this repository or from a plugin directory that serve
 1. Raise `version` in `.claude-plugin/plugin.json` and `plugin.json` together. Raise the patch version for each release, such as 0.2.0 to 0.2.1. Raise the minor version only for a larger planned release that groups several changes, such as a weekly release.
 2. Add a `## <version>` entry to [the changelog](CHANGELOG.md) that says what changes for operators.
 3. Run `PLUGIN_BASE_REF=origin/master make check validate`. The check fails when a skill, manifest or the icon changed since the branch you merge into without a higher version.
-4. If another release merged after the checks ran, update the branch from `master` and let the checks run again. They compare with the branch as it was when they ran.
+4. If another release merged after the checks ran, update the branch from `master` and have `Check plugin source` run again on the new commit. It compares with `master` as it was when it ran.
 5. Merge. Installs from this repository pick up the new version the next time the assistant updates its plugins.
 
 ## Copies served by a directory
